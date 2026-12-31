@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-accent: var(--gym-accent);
+  --color-accent-foreground: var(--gym-accent-foreground);
+  --color-background: var(--gym-bg);
+  --color-surface: var(--gym-surface);
+  --color-surface-elevated: var(--gym-surface-elevated);
+  --color-border: var(--gym-border);
+  --color-foreground: var(--gym-fg);
+  --color-muted: var(--gym-muted);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-barlow-condensed), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--gym-bg);
+    color: var(--gym-fg);
+  }
+
+  body {
+    background-color: var(--gym-bg);
+    color: var(--gym-fg);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--gym-accent);
+    color: var(--gym-accent-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gym-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle dark grid texture for hero and 3D stage */
+.gym-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Accent-tinted subtle radial glow driven strictly by the single config accent */
+.gym-accent-glow {
+  background: radial-gradient(
+    ellipse 60% 50% at 50% 0%,
+    color-mix(in srgb, var(--gym-accent) 14%, transparent),
+    transparent 70%
+  );
+}
+
+/* Accent subtle surface/border utilities */
+.accent-tint-bg {
+  background-color: color-mix(in srgb, var(--gym-accent) 12%, transparent);
+}
+
+.accent-tint-border {
+  border-color: color-mix(in srgb, var(--gym-accent) 35%, transparent);
+}
+
+/* Light card hover effect */
+.gym-card {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.gym-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--gym-accent) 45%, var(--gym-border));
+  box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--gym-accent) 28%, transparent);
+}
+
+/* Scroll reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Strictly respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .gym-card,
+  .gym-card:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
