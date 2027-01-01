@@ -1,24 +1,15 @@
-# Iron Underground: 3D journey
+# Website Architecture
 
-One continuous camera journey through an underground gym, followed by normal HTML sections for the Free Trial form, Location, and Footer. Each scene is its own component and declarative scroll range in `config/journey.ts`.
+Information-first gym home page built with Next.js (App Router), TypeScript, and Tailwind CSS.
 
-## Scenes
+## Design Priority
+1. **Readable information first**: Every section displays all of its content together in a solid warm-charcoal panel (`#1D1A17`) with concrete-grey borders (`#3D3731`), chalk off-white text (`#F4F0E8`), and one burnt-orange accent (`#E06A26`), all configured in `config/gym.ts`.
+2. **Subtle 3D backdrop on desktop only** (`components/three/GymBackdropCanvas.tsx`): Uses only `three` and `@react-three/fiber`. Brightly lit concrete room with a short steel shutter opening at the hero, a subtle resting barbell accent beside Plans/Coaches, and resting steel photo-frame accents beside Photos/Reviews. The camera rests still inside each reading band and transitions smoothly only between bands.
+3. **Pure HTML on phones & reduced motion**: Devices below `768px`, `prefers-reduced-motion`, or browsers without WebGL skip the 3D bundle completely and show the normal page with a convenient phone-only bottom bar (`Try One Day Free` + `WhatsApp`) that hides automatically while the trial form is in view.
 
-| # | Scene | Section | What happens on scroll | Exit transition |
-|---|---|---|---|---|
-| 1 | Steel Shutter | Hero | Shutter rolls up, camera enters (built) | Walk in |
-| 2 | The Drop | Facilities & key facts | Baked Rapier weights slam and stack (built). Facility names and counters appear beside them | **Gravity Flip**: weights lift off, room rolls 180° around centerline so Scene 3 stays upright |
-| 3 | Load the Bar | Membership plans | Giant bending barbell (built). `1M` / `3M` / `12M` steps slide on bigger plate pairs + Compare modal | Outer 12M plate drops off and rolls; camera chases it |
-| 4 | Spotlight Corridor | Trainers | Plate rolls down a dark tunnel (built). Overhead lamps flicker on with dust puffs, revealing alternating trainer cards | Plate hits a punching bag; brief swing past lens |
-| 5 | Iron Gallery | Gallery | 5 steel frames hang on chains, weave and swing (built). Tap-safe click opens scroll-locked lightbox with Prev/Next | Dive through last frame onto lit concrete wall |
-| 6 | Chalk Wall Finale | Reviews & brand reveal | Concrete wall, chalk dust writes 3 sample reviews (built). Kettlebell smashes wall; debris flies in and assembles into the gym logo + full name with lime neon hold | Clean cross-fade into normal HTML Free Trial form, Location & Footer |
-
-Scroll-drawn SVG thread: hanging chains and bottom heartbeat line run through the 3D journey and reverse cleanly on scroll-back.
-
-## Rules for every scene
-- One shared fixed canvas; pauses when hidden, covered by modals, or once the normal HTML form section is reached.
-- All text, prices, buttons, and forms are real HTML, readable at `360px` width.
-- Every motion reverses cleanly on scroll-back (baked keyframes or deterministic math — zero live physics in production).
-- Menu links and CTAs jump directly to their matching scenes (`Plans` → Scene 3, `Trainers` → Scene 4, `Gallery` → Scene 5, `Reviews` → Scene 6, `Free Trial` / `Location` → normal HTML sections).
-- Lower quality on phones (`DPR 1.0`, reduced debris/particles). Full flat fallback for `prefers-reduced-motion` or no WebGL.
-- Colours, brand name, optional logo image (`gymConfig.logo.imageUrl`), and all text come from `config/gym.ts`.
+## Key Files
+- `config/gym.ts` — Name, logo, burnt-orange/charcoal palette, Delhi NCR sample address, explicit weekday/weekend timings, and all page copy.
+- `data/sample.ts` — Key facts, 6 equipment zones, 3 membership plans (₹), 4 coaches, 5 photo placeholders, and 3 sample reviews.
+- `components/HomeExperience.tsx` — Main page composition, desktop-only backdrop mount, lightbox state, and mobile bottom bar.
+- `components/FlatHomeSections.tsx` — Solid panels for quick numbers, equipment, plans, adaptive coaches grid (works for any number of coaches), clickable photo grid, reviews, brand sign-off, free trial demo form, address/map/hours, and footer.
+- `components/three/GymBackdropCanvas.tsx` — Lightweight rest-and-transition 3D background.

@@ -38,53 +38,78 @@
   }
 }
 
-/* Subtle dark grid texture for hero and 3D stage */
+/* Subtle warm concrete grid texture */
 .gym-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, rgba(244, 240, 232, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 240, 232, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
-/* Accent-tinted subtle radial glow driven strictly by the single config accent */
+/* Warm overhead burnt-orange radial wash driven from config */
 .gym-accent-glow {
   background: radial-gradient(
-    ellipse 60% 50% at 50% 0%,
-    color-mix(in srgb, var(--gym-accent) 14%, transparent),
-    transparent 70%
+    ellipse 65% 55% at 50% 0%,
+    color-mix(in srgb, var(--gym-accent) 18%, transparent),
+    transparent 72%
   );
 }
 
-/* Accent subtle surface/border utilities */
+/* Accent subtle surface/border helpers */
 .accent-tint-bg {
-  background-color: color-mix(in srgb, var(--gym-accent) 12%, transparent);
+  background-color: color-mix(in srgb, var(--gym-accent) 14%, transparent);
 }
 
 .accent-tint-border {
-  border-color: color-mix(in srgb, var(--gym-accent) 35%, transparent);
+  border-color: color-mix(in srgb, var(--gym-accent) 42%, transparent);
 }
 
-/* Light card hover effect */
+/* Small handmade masking-tape label */
+.tape-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 3px;
+  border: 1px dashed color-mix(in srgb, var(--gym-fg) 30%, transparent);
+  background-color: color-mix(in srgb, var(--gym-fg) 10%, var(--gym-surface));
+  color: var(--gym-fg);
+  padding: 0.22rem 0.65rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-1.2deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.tape-label-accent {
+  border: 1px dashed color-mix(in srgb, var(--gym-bg) 35%, transparent);
+  background-color: var(--gym-accent);
+  color: var(--gym-accent-foreground);
+  transform: rotate(1.4deg);
+}
+
+/* Gentle card hover */
 .gym-card {
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms ease,
-    box-shadow 220ms ease;
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 200ms ease;
 }
 
 .gym-card:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--gym-accent) 45%, var(--gym-border));
-  box-shadow: 0 14px 34px -18px color-mix(in srgb, var(--gym-accent) 28%, transparent);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--gym-accent) 55%, var(--gym-border));
+  box-shadow: 0 12px 28px -18px color-mix(in srgb, var(--gym-accent) 32%, transparent);
 }
 
-/* Scroll reveal animation */
+/* Lightweight scroll reveal (instant on reduced motion) */
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(14px);
   transition:
-    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -93,7 +118,7 @@
   transform: translateY(0);
 }
 
-/* Strictly respect reduced motion preferences */
+/* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -109,6 +134,11 @@
   .gym-card:hover {
     transform: none !important;
     transition: none !important;
+  }
+
+  .tape-label,
+  .tape-label-accent {
+    transform: none !important;
   }
 
   *,

@@ -53,8 +53,8 @@ export function GalleryLightbox({
       <div className="relative w-full max-w-4xl rounded-2xl border border-border bg-surface p-3 shadow-2xl sm:p-5">
         <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
           <div className="min-w-0">
-            <span className="text-[10px] font-bold tracking-[0.22em] text-accent uppercase">
-              {item.zone} • {activeIndex + 1} / {galleryItems.length} • PLACEHOLDER
+            <span className="tape-label">
+              {item.zone} • {activeIndex + 1} / {galleryItems.length} • Placeholder
             </span>
             <h2
               id="gallery-lightbox-title"

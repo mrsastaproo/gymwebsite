@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
   <defs>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#F4F0E8" stroke-opacity="0.06" stroke-width="1"/>
     </pattern>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#181b18"/>
-      <stop offset="100%" stop-color="#0c0e0c"/>
+      <stop offset="0%" stop-color="#2C2722"/>
+      <stop offset="100%" stop-color="#1B1815"/>
     </linearGradient>
   </defs>
   <rect width="100%" height="100%" fill="url(#bg)"/>
-  <rect width="100%" height="100%" fill="url(#grid)"/>
-  <rect x="16" y="16" width="608" height="368" rx="10" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-dasharray="6 6"/>
-  <g stroke="#ffffff" stroke-opacity="0.11" stroke-width="2.5" fill="none"><circle cx="320" cy="126" r="52"/><circle cx="320" cy="126" r="28"/><circle cx="320" cy="126" r="6"/></g>
+  <rect width="100%" height="100%" fill="url(#g)"/>
+  <rect x="16" y="16" width="608" height="368" rx="10" fill="none" stroke="#F4F0E8" stroke-opacity="0.18" stroke-dasharray="6 6"/>
+  <g stroke="#E06A26" stroke-opacity="0.38" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="320" cy="122" r="36"/><circle cx="320" cy="122" r="16"/></g>
   <g transform="translate(320, 224)">
-    <rect x="-108" y="-60" width="216" height="24" rx="12" fill="#0c0e0c" stroke="#ffffff" stroke-opacity="0.22"/>
-    <text x="0" y="-44" text-anchor="middle" fill="#d4d8d3" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="1.8">ZONE 04 PLACEHOLDER</text>
-    <text x="0" y="-12" text-anchor="middle" fill="#f5f7f4" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5">PT Studio</text>
-    <text x="0" y="13" text-anchor="middle" fill="#949b93" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Private 1-on-1 coaching bay</text>
+    <rect x="-112" y="-60" width="224" height="24" rx="4" fill="#181512" stroke="#E06A26" stroke-opacity="0.65"/>
+    <text x="0" y="-44" text-anchor="middle" fill="#F4F0E8" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="1.6">ZONE 04 • PLACEHOLDER</text>
+    <text x="0" y="-10" text-anchor="middle" fill="#F4F0E8" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">Coaching Bay</text>
+    <text x="0" y="15" text-anchor="middle" fill="#C4BAB0" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Quiet space for 1-on-1 training</text>
   </g>
-  <text x="28" y="372" fill="#767e75" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" letter-spacing="1.4">PLACEHOLDER • NOT A REAL PHOTO</text>
-  <text x="612" y="372" text-anchor="end" fill="#767e75" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" letter-spacing="1">640×400</text>
+  <text x="28" y="374" fill="#9E9388" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" letter-spacing="1.2">PLACEHOLDER IMAGE</text>
+  <text x="612" y="374" text-anchor="end" fill="#9E9388" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600">640×400</text>
 </svg>
