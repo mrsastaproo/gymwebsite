@@ -12,7 +12,6 @@ import {
 import { BasementEnvironment } from "./BasementEnvironment";
 import { BakedWeights } from "./BakedWeights";
 import {
-  CHALK_IMPACT_LOCAL_P,
   CHALK_WALL_Z,
   ChalkWallFinaleScene,
 } from "./ChalkWallFinaleScene";
@@ -163,7 +162,7 @@ function SceneRig({
     const pos = posScratchRef.current;
     const look = lookScratchRef.current;
 
-    // Trigger subtle forward-only camera micro-shake on Scene 2 impacts AND Scene 6 kettlebell smash
+    // Trigger subtle forward-only camera micro-shake on Scene 2 impacts
     if (bakedData && scrollDelta > 0.0002) {
       const prevLocal = rangeProgress(prevP, drop.start, drop.end);
       const currLocal = rangeProgress(p, drop.start, drop.end);
@@ -176,11 +175,6 @@ function SceneRig({
             );
           }
         }
-      }
-      const prevFin = rangeProgress(prevP, chalkWallFinale.start, chalkWallFinale.end);
-      const currFin = rangeProgress(p, chalkWallFinale.start, chalkWallFinale.end);
-      if (prevFin < CHALK_IMPACT_LOCAL_P && currFin >= CHALK_IMPACT_LOCAL_P) {
-        shakeEnergyRef.current = Math.min(1, shakeEnergyRef.current + 0.72);
       }
     } else if (scrollDelta < -0.0002) {
       shakeEnergyRef.current *= 0.65;
@@ -382,7 +376,7 @@ function SceneRig({
         onSelectFrame={onSelectGalleryFrame}
       />
 
-      {/* Scene 6 — Chalk Wall Finale (chalk reviews -> kettlebell smash -> neon logo hold) */}
+      {/* Scene 6 — Reviews & Simple Well-Lit Logo Reveal */}
       <ChalkWallFinaleScene progressRef={progressRef} isMobile={isMobile} />
     </>
   );

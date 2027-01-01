@@ -372,7 +372,7 @@ export function JourneyExperience() {
 
       const rCount = reviews.length;
       const rStart = 0.04;
-      const rEnd = 0.48;
+      const rEnd = 0.56;
       const rSlot = (rEnd - rStart) / Math.max(1, rCount);
       for (let i = 0; i < rCount; i++) {
         const card = reviewCardRefs.current[i];
@@ -386,13 +386,13 @@ export function JourneyExperience() {
         card.style.transform = `translate3d(0, ${(1 - rIn) * 12}px, 0)`;
       }
 
-      // Finished full logo + monogram lockup holds steady from 0.80 -> 0.96 before fading into form
+      // Simple well-lit full logo + monogram lockup holds steady from 0.68 -> 0.96 before fading into form
       if (logoHoldRef.current) {
-        const lIn = rangeProgress(s6P, 0.76, 0.82);
+        const lIn = rangeProgress(s6P, 0.58, 0.68);
         const lOut = clamp01(1 - rangeProgress(s6P, 0.96, 1.0));
         const op = Math.min(lIn, lOut);
         logoHoldRef.current.style.opacity = `${op}`;
-        logoHoldRef.current.style.transform = `scale(${0.94 + lIn * 0.06})`;
+        logoHoldRef.current.style.transform = `scale(${0.95 + lIn * 0.05})`;
       }
 
       // Update active plan tab purely when crossing step thresholds inside Scene 3
