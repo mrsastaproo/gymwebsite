@@ -173,17 +173,27 @@ export function KeyFactsAndFacilities() {
 /**
  * Sections 5–10 + Footer, shared between the flat fallback and the 3D journey continuation.
  */
-export function PlansToFooterSections() {
+export function PlansToFooterSections({
+  includePlans = true,
+  includeTrainers = true,
+  includeGallery = true,
+  includeReviews = true,
+}: {
+  includePlans?: boolean;
+  includeTrainers?: boolean;
+  includeGallery?: boolean;
+  includeReviews?: boolean;
+}) {
   const whatsappUrl = getWhatsAppUrl();
   const { copy, contact, timings } = gymConfig;
 
   return (
     <>
-      {/* 5. Membership plans with prices in ₹ */}
-      <section
-        id="plans"
-        className="scroll-mt-20 border-y border-border/70 bg-surface py-16 sm:py-24"
-      >
+      {includePlans ? (
+        <section
+          id="plans"
+          className="scroll-mt-20 border-y border-border/70 bg-surface py-16 sm:py-24"
+        >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <SectionHeader
@@ -261,9 +271,10 @@ export function PlansToFooterSections() {
           <p className="mt-6 text-xs text-muted">{copy.plans.footnote}</p>
         </div>
       </section>
+      ) : null}
 
-      {/* 6. Trainers */}
-      <section id="trainers" className="scroll-mt-20 bg-background py-16 sm:py-24">
+      {includeTrainers ? (
+        <section id="trainers" className="scroll-mt-20 bg-background py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <SectionHeader
@@ -314,12 +325,13 @@ export function PlansToFooterSections() {
           </div>
         </div>
       </section>
+      ) : null}
 
-      {/* 7. Photo gallery */}
-      <section
-        id="gallery"
-        className="scroll-mt-20 border-y border-border/70 bg-surface py-16 sm:py-24"
-      >
+      {includeGallery ? (
+        <section
+          id="gallery"
+          className="scroll-mt-20 border-y border-border/70 bg-surface py-16 sm:py-24"
+        >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <SectionHeader
@@ -368,9 +380,10 @@ export function PlansToFooterSections() {
           </div>
         </div>
       </section>
+      ) : null}
 
-      {/* 8. Reviews, labelled as sample reviews */}
-      <section id="reviews" className="scroll-mt-20 bg-background py-16 sm:py-24">
+      {includeReviews ? (
+        <section id="reviews" className="scroll-mt-20 bg-background py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <SectionHeader
@@ -417,14 +430,15 @@ export function PlansToFooterSections() {
           <p className="mt-6 text-xs text-muted">{copy.reviews.disclaimer}</p>
         </div>
       </section>
+      ) : null}
 
-      {/* 9. Free trial form (name, phone, preferred time) */}
+      {/* 9. Free trial form (name, phone, preferred time) — static instant display, no forced animation */}
       <section
         id="free-trial"
         className="scroll-mt-20 border-y border-border/70 bg-surface py-16 sm:py-24"
       >
         <div className="mx-auto grid max-w-7xl items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-          <ScrollReveal className="lg:col-span-6">
+          <div className="lg:col-span-6">
             <SectionHeader
               eyebrow={copy.freeTrial.eyebrow}
               title={copy.freeTrial.title}
@@ -445,27 +459,25 @@ export function PlansToFooterSections() {
                 </li>
               ))}
             </ul>
-          </ScrollReveal>
+          </div>
 
-          <ScrollReveal delayMs={80} className="lg:col-span-6">
+          <div className="lg:col-span-6">
             <FreeTrialForm />
-          </ScrollReveal>
+          </div>
         </div>
       </section>
 
-      {/* 10. Location, timings, contact */}
+      {/* 10. Location, timings, contact — static instant display, no forced animation */}
       <section id="location" className="scroll-mt-20 bg-background py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <SectionHeader
-              eyebrow={copy.location.eyebrow}
-              title={copy.location.title}
-              subtitle={copy.location.subtitle}
-            />
-          </ScrollReveal>
+          <SectionHeader
+            eyebrow={copy.location.eyebrow}
+            title={copy.location.title}
+            subtitle={copy.location.subtitle}
+          />
 
           <div className="mt-10 grid gap-5 lg:grid-cols-12">
-            <ScrollReveal className="lg:col-span-7">
+            <div className="lg:col-span-7">
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="gym-card rounded-2xl border border-border bg-surface p-6">
                   <div className="flex items-center gap-2.5 text-accent">
@@ -544,9 +556,9 @@ export function PlansToFooterSections() {
                   </div>
                 </div>
               </div>
-            </ScrollReveal>
+            </div>
 
-            <ScrollReveal delayMs={80} className="lg:col-span-5">
+            <div className="lg:col-span-5">
               <div className="relative flex h-full min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-surface p-6 text-center">
                 <div
                   aria-hidden="true"
@@ -576,7 +588,7 @@ export function PlansToFooterSections() {
                   </a>
                 </div>
               </div>
-            </ScrollReveal>
+            </div>
           </div>
         </div>
       </section>

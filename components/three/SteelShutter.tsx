@@ -5,7 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { gymConfig } from "@/config/gym";
-import { JOURNEY_RANGES, rangeProgress } from "@/lib/bakedPhysics";
+import { JOURNEY_TIMELINE } from "@/config/journey";
+import { rangeProgress } from "@/lib/bakedPhysics";
 import { createBrushedSteelTextures } from "@/lib/pbrTextures";
 
 type SteelShutterProps = {
@@ -31,11 +32,8 @@ function ShutterGlb({
 
   useFrame(() => {
     if (!groupRef.current) return;
-    const t = rangeProgress(
-      progressRef.current,
-      JOURNEY_RANGES.shutterStart,
-      JOURNEY_RANGES.shutterEnd
-    );
+    const { start, end } = JOURNEY_TIMELINE.scenes.shutter;
+    const t = rangeProgress(progressRef.current, start, end);
     const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     groupRef.current.position.y = eased * OPENING_HEIGHT * 0.96;
   });
@@ -49,8 +47,8 @@ function ShutterGlb({
 
 /**
  * Procedural PBR heavy steel roll-up shutter at z = 0.
- * Slats translate smoothly upward into the header drum based purely on scrollProgress,
- * so scrolling backward closes the shutter cleanly frame-for-frame.
+ * Range comes strictly from JOURNEY_TIMELINE.scenes.shutter so adding future
+ * scenes never requires retiming this component.
  */
 function ProceduralShutter({
   progressRef,
@@ -74,12 +72,8 @@ function ProceduralShutter({
   const slatHeight = OPENING_HEIGHT / SLAT_COUNT;
 
   useFrame(() => {
-    const raw = rangeProgress(
-      progressRef.current,
-      JOURNEY_RANGES.shutterStart,
-      JOURNEY_RANGES.shutterEnd
-    );
-    // Smooth heavy steel ease-in-out
+    const { start, end } = JOURNEY_TIMELINE.scenes.shutter;
+    const raw = rangeProgress(progressRef.current, start, end);
     const eased =
       raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
 
@@ -87,7 +81,6 @@ function ProceduralShutter({
       slatPanelRef.current.position.y = eased * (OPENING_HEIGHT - 0.12);
     }
     if (rimLightRef.current) {
-      // Spill more lime backlight as the shutter opens
       rimLightRef.current.intensity =
         (isMobile ? 4 : 8) + eased * (isMobile ? 16 : 26);
     }
@@ -95,7 +88,6 @@ function ProceduralShutter({
 
   return (
     <group position={[0, 0, 0]}>
-      {/* Concrete doorway surround framing the shutter opening */}
       <mesh position={[-4.5, 2.55, 0.1]}>
         <boxGeometry args={[3.8, 5.2, 0.45]} />
         <meshStandardMaterial color="#141714" roughness={0.92} metalness={0.08} />
@@ -109,7 +101,6 @@ function ProceduralShutter({
         <meshStandardMaterial color="#141714" roughness={0.9} metalness={0.12} />
       </mesh>
 
-      {/* Heavy steel guide channels on both sides */}
       <mesh position={[-OPENING_WIDTH / 2 - 0.08, OPENING_HEIGHT / 2, 0.12]}>
         <boxGeometry args={[0.18, OPENING_HEIGHT + 0.1, 0.34]} />
         <meshStandardMaterial color="#2a2f2b" roughness={0.48} metalness={0.78} />
@@ -119,7 +110,6 @@ function ProceduralShutter({
         <meshStandardMaterial color="#2a2f2b" roughness={0.48} metalness={0.78} />
       </mesh>
 
-      {/* Overhead roll-up housing drum */}
       <mesh position={[0, OPENING_HEIGHT + 0.25, 0.28]}>
         <boxGeometry args={[OPENING_WIDTH + 0.55, 0.58, 0.58]} />
         <meshStandardMaterial
@@ -130,7 +120,6 @@ function ProceduralShutter({
         />
       </mesh>
 
-      {/* Vertical lime beacon strips along the doorway inner edges */}
       <mesh position={[-OPENING_WIDTH / 2 + 0.04, OPENING_HEIGHT / 2, -0.06]}>
         <boxGeometry args={[0.04, OPENING_HEIGHT - 0.2, 0.04]} />
         <meshStandardMaterial
@@ -150,7 +139,6 @@ function ProceduralShutter({
         />
       </mesh>
 
-      {/* Lime glow spilling through the rising gap */}
       <pointLight
         ref={rimLightRef}
         position={[0, 1.0, -1.4]}
@@ -160,7 +148,6 @@ function ProceduralShutter({
         intensity={8}
       />
 
-      {/* Rising steel slats group (clipped naturally behind header box) */}
       <group ref={slatPanelRef} position={[0, 0, 0.05]}>
         {Array.from({ length: SLAT_COUNT }).map((_, i) => {
           const y = i * slatHeight + slatHeight / 2;
@@ -179,7 +166,6 @@ function ProceduralShutter({
                   metalness={0.82}
                 />
               </mesh>
-              {/* Raised horizontal rib */}
               <mesh position={[0, 0, 0.046]}>
                 <boxGeometry args={[OPENING_WIDTH - 0.08, 0.035, 0.025]} />
                 <meshStandardMaterial
@@ -188,7 +174,6 @@ function ProceduralShutter({
                   metalness={0.88}
                 />
               </mesh>
-              {/* Crisp lime accent stripe on the heavy bottom lock bar */}
               {isBottomBar ? (
                 <mesh position={[0, 0, 0.075]}>
                   <boxGeometry args={[OPENING_WIDTH - 0.6, 0.045, 0.02]} />
@@ -204,7 +189,6 @@ function ProceduralShutter({
           );
         })}
 
-        {/* Central lock latch handle */}
         <mesh position={[0, 0.42, 0.1]}>
           <boxGeometry args={[0.72, 0.14, 0.06]} />
           <meshStandardMaterial color="#181b18" roughness={0.4} metalness={0.88} />

@@ -7,6 +7,8 @@ export const gymConfig = {
     primaryText: "DEMO",
     secondaryText: "FITNESS CLUB",
     ariaLabel: "Demo Fitness Club home",
+    // Set to e.g. "/logo.png" to swap in a custom gym logo image everywhere.
+    imageUrl: null as string | null,
   },
   colors: {
     // One accent colour drives buttons, highlights, active states, and borders.
@@ -76,6 +78,14 @@ export const gymConfig = {
         scene2Title: "Heavy Iron Floor",
         scene2Subtitle:
           "Scroll further to drop the stack. Rewind smoothly anytime.",
+        gravityFlipLabel: "GRAVITY FLIP",
+        gravityFlipTitle: "New Floor Unlocked",
+        scene3Eyebrow: "SCENE 03 • LOAD THE BAR",
+        scene3Title: "Choose Your Load",
+        scene3Tabs: ["1M", "3M", "12M"] as const,
+        comparePlansLabel: "Compare all plans",
+        compareModalTitle: "Compare Membership Plans",
+        compareCloseLabel: "Close comparison",
         reducedMotionNote:
           "Showing simplified flat view (reduced motion or WebGL unavailable).",
       },

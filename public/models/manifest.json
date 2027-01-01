@@ -2,5 +2,6 @@
   "note": "Place downloaded .glb files in public/models/ and set their filename below to enable them. Leave null to use the built-in procedural PBR placeholders with zero 404s.",
   "shutter": null,
   "dumbbell": null,
-  "weightPlate": null
+  "weightPlate": null,
+  "barbell": null
 }

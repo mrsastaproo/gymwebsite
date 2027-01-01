@@ -5,8 +5,9 @@ import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { gymConfig } from "@/config/gym";
+import { JOURNEY_TIMELINE } from "@/config/journey";
 import {
-  JOURNEY_RANGES,
+  easeInOutCubic,
   rangeProgress,
   type BakedBody,
   type BakedImpact,
@@ -39,16 +40,11 @@ function PlatePlaceholder({
 }) {
   return (
     <group>
-      {/* Outer bumper rubber body */}
       <mesh castShadow={castShadow} receiveShadow={castShadow}>
         <cylinderGeometry args={[radius, radius, thickness, 32]} />
         <meshStandardMaterial color="#151815" roughness={0.78} metalness={0.14} />
       </mesh>
-      {/* Raised lip rim top & bottom */}
-      <mesh
-        position={[0, thickness * 0.44, 0]}
-        rotation={[Math.PI / 2, 0, 0]}
-      >
+      <mesh position={[0, thickness * 0.44, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[radius * 0.92, thickness * 0.14, 10, 32]} />
         <meshStandardMaterial
           color={accentTrim ? accent : "#242824"}
@@ -58,7 +54,6 @@ function PlatePlaceholder({
           metalness={accentTrim ? 0.3 : 0.45}
         />
       </mesh>
-      {/* Center steel sleeve ring */}
       <mesh castShadow={castShadow}>
         <cylinderGeometry args={[radius * 0.24, radius * 0.24, thickness + 0.014, 20]} />
         <meshStandardMaterial
@@ -69,7 +64,6 @@ function PlatePlaceholder({
           metalness={0.92}
         />
       </mesh>
-      {/* Dark bore center */}
       <mesh>
         <cylinderGeometry args={[radius * 0.11, radius * 0.11, thickness + 0.02, 16]} />
         <meshStandardMaterial color="#090a09" roughness={0.9} metalness={0.2} />
@@ -93,7 +87,6 @@ function DumbbellPlaceholder({
 }) {
   return (
     <group scale={scale}>
-      {/* Knurled chrome grip bar */}
       <mesh rotation={[0, 0, Math.PI / 2]} castShadow={castShadow}>
         <cylinderGeometry args={[0.044, 0.044, 0.68, 16]} />
         <meshStandardMaterial
@@ -104,7 +97,6 @@ function DumbbellPlaceholder({
           metalness={0.95}
         />
       </mesh>
-      {/* Left & right hex rubber heads */}
       {[-0.32, 0.32].map((x) => (
         <group key={x} position={[x, 0, 0]}>
           <mesh rotation={[0, 0, Math.PI / 2]} castShadow={castShadow} receiveShadow={castShadow}>
@@ -133,10 +125,6 @@ function GlbBodyMesh({ url }: { url: string }) {
   return <primitive object={cloned} />;
 }
 
-/**
- * Deterministic reversible chalk dust burst driven purely by baked impact `t`.
- * When scrolling backward past an impact, the burst fades smoothly back to 0.
- */
 function ImpactDustBurst({
   impact,
   progressRef,
@@ -153,7 +141,7 @@ function ImpactDustBurst({
   const pointsRef = useRef<THREE.Points | null>(null);
   const ringRef = useRef<THREE.Mesh | null>(null);
 
-  const count = isMobile ? 16 : 32;
+  const count = isMobile ? 14 : 28;
   const { baseGeo, dirs } = useMemo(() => {
     const pos = new Float32Array(count * 3);
     const dirArr: [number, number, number][] = [];
@@ -176,11 +164,8 @@ function ImpactDustBurst({
   }, [baseGeo]);
 
   useFrame(() => {
-    const localP = rangeProgress(
-      progressRef.current,
-      JOURNEY_RANGES.physicsStart,
-      JOURNEY_RANGES.physicsEnd
-    );
+    const { start, end } = JOURNEY_TIMELINE.scenes.drop;
+    const localP = rangeProgress(progressRef.current, start, end);
     const elapsed = localP - impact.t;
     const windowLen = 0.14;
 
@@ -246,6 +231,11 @@ function ImpactDustBurst({
   );
 }
 
+/**
+ * Plays baked Rapier keyframes for Scene 2 (`drop`), then layers a purely
+ * deterministic zero-G lift-off + spin during `gravityFlip` so every piece
+ * rewinds cleanly back onto the platform when scrolling backward.
+ */
 export function BakedWeights({
   data,
   progressRef,
@@ -258,9 +248,10 @@ export function BakedWeights({
   const steelMap = useMemo(() => createBrushedSteelTextures(), []);
   const sprite = useMemo(() => createDustSpriteTexture(), []);
 
-  // Pre-allocate scratch objects to avoid GC pauses in useFrame
-  const q0 = useMemo(() => new THREE.Quaternion(), []);
-  const q1 = useMemo(() => new THREE.Quaternion(), []);
+  const q0Ref = useRef(new THREE.Quaternion());
+  const q1Ref = useRef(new THREE.Quaternion());
+  const qLiftRef = useRef(new THREE.Quaternion());
+  const liftEulerRef = useRef(new THREE.Euler());
 
   useEffect(() => {
     return () => {
@@ -271,16 +262,24 @@ export function BakedWeights({
   }, [steelMap, sprite]);
 
   useFrame(() => {
-    const localP = rangeProgress(
-      progressRef.current,
-      JOURNEY_RANGES.physicsStart,
-      JOURNEY_RANGES.physicsEnd
+    const dropRange = JOURNEY_TIMELINE.scenes.drop;
+    const flipRange = JOURNEY_TIMELINE.scenes.gravityFlip;
+
+    const localP = rangeProgress(progressRef.current, dropRange.start, dropRange.end);
+    const flipP = easeInOutCubic(
+      rangeProgress(progressRef.current, flipRange.start, flipRange.end)
     );
+
     const maxIdx = data.sampleCount - 1;
     const f = localP * maxIdx;
     const i0 = Math.floor(f);
     const i1 = Math.min(maxIdx, i0 + 1);
     const alpha = f - i0;
+
+    const q0 = q0Ref.current;
+    const q1 = q1Ref.current;
+    const qLift = qLiftRef.current;
+    const liftEuler = liftEulerRef.current;
 
     for (let bIdx = 0; bIdx < data.bodies.length; bIdx++) {
       const grp = bodyRefs.current[bIdx];
@@ -289,15 +288,31 @@ export function BakedWeights({
       const o0 = i0 * 7;
       const o1 = i1 * 7;
 
-      grp.position.set(
-        k[o0] + (k[o1] - k[o0]) * alpha,
-        k[o0 + 1] + (k[o1 + 1] - k[o0 + 1]) * alpha,
-        k[o0 + 2] + (k[o1 + 2] - k[o0 + 2]) * alpha
-      );
+      const x = k[o0] + (k[o1] - k[o0]) * alpha;
+      const y = k[o0 + 1] + (k[o1 + 1] - k[o0 + 1]) * alpha;
+      const z = k[o0 + 2] + (k[o1 + 2] - k[o0 + 2]) * alpha;
+
+      // Reversible zero-G lift-off kept compact around the corridor centerline
+      // so the weights remain visibly framed throughout the 180° Gravity Flip.
+      const liftHeight = flipP * (1.05 + (bIdx % 3) * 0.32);
+      const driftX = flipP * ((bIdx % 2 === 0 ? -1 : 1) * 0.09);
+
+      grp.position.set(x + driftX, y + liftHeight, z);
 
       q0.set(k[o0 + 3], k[o0 + 4], k[o0 + 5], k[o0 + 6]);
       q1.set(k[o1 + 3], k[o1 + 4], k[o1 + 5], k[o1 + 6]);
       grp.quaternion.copy(q0).slerp(q1, alpha);
+
+      if (flipP > 0.001) {
+        const sign = bIdx % 2 === 0 ? 1 : -1;
+        liftEuler.set(
+          flipP * 0.48 * sign,
+          flipP * 0.36 * sign,
+          flipP * 0.62 * sign
+        );
+        qLift.setFromEuler(liftEuler);
+        grp.quaternion.multiply(qLift);
+      }
     }
   });
 
@@ -364,7 +379,6 @@ export function BakedWeights({
         </group>
       ))}
 
-      {/* Impact dust bursts (synchronized forward & rewind to scrollProgress) */}
       {data.impacts.map((impact) => (
         <ImpactDustBurst
           key={impact.bodyId}

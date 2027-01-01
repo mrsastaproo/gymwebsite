@@ -1,61 +1,148 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { JOURNEY_TIMELINE } from "@/config/journey";
 import {
-  JOURNEY_RANGES,
   rangeProgress,
   type BakedWeightsData,
   type ModelManifest,
 } from "@/lib/bakedPhysics";
 import { BasementEnvironment } from "./BasementEnvironment";
 import { BakedWeights } from "./BakedWeights";
+import {
+  CHALK_IMPACT_LOCAL_P,
+  CHALK_WALL_Z,
+  ChalkWallFinaleScene,
+} from "./ChalkWallFinaleScene";
+import {
+  GALLERY_EXIT_WALL_Z,
+  GALLERY_FRAME_Z,
+  getGalleryFrameX,
+  IronGalleryScene,
+} from "./IronGalleryScene";
+import { LoadTheBarScene } from "./LoadTheBarScene";
+import {
+  CORRIDOR_END_Z,
+  getRollingPlateState,
+  SpotlightCorridorScene,
+} from "./SpotlightCorridorScene";
 import { SteelShutter } from "./SteelShutter";
 
-type CameraRigProps = {
+const PIVOT_Y = 2.55; // Corridor centerline: ceiling y=5.1 flips cleanly to floor y=0.0
+
+type SceneRigProps = {
   progressRef: React.MutableRefObject<number>;
   bakedData: BakedWeightsData | null;
+  manifest: ModelManifest;
   isMobile: boolean;
+  onSelectGalleryFrame: (index: number) => void;
 };
 
 /**
- * Curved CatmullRomCurve3 camera path through the opening steel shutter into the
- * basement drop floor, plus subtle forward-only impact micro-shake.
+ * Coordinates the single shared camera (always strictly upright: up = (0, 1, 0))
+ * and rotates the Scene 1+2 pivot group 180° during the short Gravity Flip so
+ * Scene 3 sits in completely normal upright coordinates with zero jump.
  */
-function CameraRig({ progressRef, bakedData, isMobile }: CameraRigProps) {
+function SceneRig({
+  progressRef,
+  bakedData,
+  manifest,
+  isMobile,
+  onSelectGalleryFrame,
+}: SceneRigProps) {
   const { camera } = useThree();
+  const flipGroupRef = useRef<THREE.Group | null>(null);
+  const shutterVisibleRef = useRef<THREE.Group | null>(null);
+  const scene3GroupRef = useRef<THREE.Group | null>(null);
+  const scene4GroupRef = useRef<THREE.Group | null>(null);
 
-  const positionCurve = useMemo(
-    () =>
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.0, isMobile ? 2.05 : 1.85, isMobile ? 7.6 : 6.7),
-        new THREE.Vector3(-0.38, 1.85, 3.5),
-        new THREE.Vector3(0.32, 1.72, -1.35),
-        new THREE.Vector3(-0.48, isMobile ? 2.35 : 1.98, isMobile ? -3.0 : -3.45),
-        new THREE.Vector3(0.36, isMobile ? 2.15 : 1.82, isMobile ? -3.65 : -4.45),
-        new THREE.Vector3(0.0, isMobile ? 2.05 : 1.72, isMobile ? -3.95 : -4.95),
-      ]),
-    [isMobile]
-  );
-
-  const lookCurve = useMemo(
-    () =>
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.0, 1.92, 0.0),
-        new THREE.Vector3(0.0, 1.96, -3.4),
-        new THREE.Vector3(0.0, 1.45, -7.8),
-        new THREE.Vector3(0.0, 0.92, -9.15),
-        new THREE.Vector3(0.0, 0.72, -9.2),
-        new THREE.Vector3(0.0, 0.78, -9.2),
-      ]),
-    []
-  );
-
+  // Per-scene camera waypoints driven from JOURNEY_TIMELINE (zero hardcoded global %)
   const posScratchRef = useRef(new THREE.Vector3());
   const lookScratchRef = useRef(new THREE.Vector3());
   const prevProgressRef = useRef(0);
   const shakeEnergyRef = useRef(0);
+
+  const s1Curve = useMemo(
+    () =>
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.0, isMobile ? 2.05 : 1.85, isMobile ? 7.6 : 6.7),
+        new THREE.Vector3(-0.22, isMobile ? 1.98 : 1.82, 3.6),
+        new THREE.Vector3(0.18, isMobile ? 1.90 : 1.78, -0.4),
+        new THREE.Vector3(0.08, isMobile ? 1.92 : 1.78, -1.6),
+      ]),
+    [isMobile]
+  );
+
+  const s2Curve = useMemo(
+    () =>
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.08, isMobile ? 1.92 : 1.78, -1.6),
+        new THREE.Vector3(-0.18, isMobile ? 2.06 : 1.88, isMobile ? -3.1 : -3.4),
+        new THREE.Vector3(0.10, isMobile ? 2.10 : 1.86, isMobile ? -3.9 : -4.4),
+        new THREE.Vector3(0.0, isMobile ? 2.08 : 1.82, isMobile ? -4.25 : -4.95),
+      ]),
+    [isMobile]
+  );
+
+  const s3StartZ = isMobile ? -13.0 : -16.8;
+  const s3EndZ = isMobile ? -13.8 : -17.5;
+  const s3StartLookY = isMobile ? 1.15 : 1.56;
+
+  // Single continuous arc-length parameterized spline for Scene 5 (Iron Gallery):
+  // exact handoff from Scene 4 end -> weave smoothly past all 5 frames -> exact Scene 6 start.
+  // No per-frame start/stop easing; Lenis smooths scroll progress once, centrally.
+  const { s5PosCurve, s5LookCurve } = useMemo(() => {
+    const s4EndPlate = getRollingPlateState(1.0);
+    const s4EndBehind = isMobile ? 5.6 : 4.55;
+    const s4EndX = s4EndPlate.x * 0.3;
+    const s4EndY = isMobile ? 1.18 : 0.92;
+    const s4EndZ = s4EndPlate.z + s4EndBehind;
+    const s4EndLookY = isMobile ? 0.55 : 0.96;
+    const s4EndLookZ = s4EndPlate.z - 5.2;
+
+    // Stay < 6.0m frame spacing so the previous frame is always behind the lens,
+    // and shift camera slightly higher so each frame centers between heading & caption.
+    const distBack = isMobile ? 5.5 : 5.2;
+    const camY = isMobile ? 2.48 : 2.52;
+    const lookY = isMobile ? 2.44 : 2.48;
+    const weaveFactor = isMobile ? 0.4 : 0.5;
+
+    const posPoints = [
+      new THREE.Vector3(s4EndX, s4EndY, s4EndZ),
+      ...GALLERY_FRAME_Z.map(
+        (fz, i) =>
+          new THREE.Vector3(
+            getGalleryFrameX(i, isMobile) * weaveFactor,
+            camY,
+            fz + distBack
+          )
+      ),
+      new THREE.Vector3(0.0, camY, GALLERY_EXIT_WALL_Z + 4.0),
+    ];
+
+    const lookPoints = [
+      new THREE.Vector3(0.0, s4EndLookY, s4EndLookZ),
+      ...GALLERY_FRAME_Z.map(
+        (fz, i) =>
+          new THREE.Vector3(
+            getGalleryFrameX(i, isMobile) * (isMobile ? 0.85 : 0.72),
+            lookY,
+            fz
+          )
+      ),
+      new THREE.Vector3(0.0, lookY, GALLERY_EXIT_WALL_Z),
+    ];
+
+    return {
+      s5PosCurve: new THREE.CatmullRomCurve3(posPoints, false, "centripetal"),
+      s5LookCurve: new THREE.CatmullRomCurve3(lookPoints, false, "centripetal"),
+    };
+  }, [isMobile]);
+
+  // Smooth C1 Hermite/sine ease (gentler peak speed than easeInOutCubic)
+  const smoothSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * THREE.MathUtils.clamp(t, 0, 1));
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -64,50 +151,241 @@ function CameraRig({ progressRef, bakedData, isMobile }: CameraRigProps) {
     const scrollDelta = p - prevP;
     prevProgressRef.current = p;
 
-    // Trigger subtle micro-shake ONLY while scrolling forward across an impact
+    const {
+      shutter,
+      drop,
+      gravityFlip,
+      loadBar,
+      spotlightCorridor,
+      ironGallery,
+      chalkWallFinale,
+    } = JOURNEY_TIMELINE.scenes;
+    const pos = posScratchRef.current;
+    const look = lookScratchRef.current;
+
+    // Trigger subtle forward-only camera micro-shake on Scene 2 impacts AND Scene 6 kettlebell smash
     if (bakedData && scrollDelta > 0.0002) {
-      const prevLocal = rangeProgress(
-        prevP,
-        JOURNEY_RANGES.physicsStart,
-        JOURNEY_RANGES.physicsEnd
-      );
-      const currLocal = rangeProgress(
-        p,
-        JOURNEY_RANGES.physicsStart,
-        JOURNEY_RANGES.physicsEnd
-      );
-      for (const impact of bakedData.impacts) {
-        if (prevLocal < impact.t && currLocal >= impact.t) {
-          shakeEnergyRef.current = Math.min(
-            1,
-            shakeEnergyRef.current + 0.55 * impact.strength
-          );
+      const prevLocal = rangeProgress(prevP, drop.start, drop.end);
+      const currLocal = rangeProgress(p, drop.start, drop.end);
+      if (currLocal > 0 && currLocal <= 1) {
+        for (const impact of bakedData.impacts) {
+          if (prevLocal < impact.t && currLocal >= impact.t) {
+            shakeEnergyRef.current = Math.min(
+              1,
+              shakeEnergyRef.current + 0.55 * impact.strength
+            );
+          }
         }
       }
+      const prevFin = rangeProgress(prevP, chalkWallFinale.start, chalkWallFinale.end);
+      const currFin = rangeProgress(p, chalkWallFinale.start, chalkWallFinale.end);
+      if (prevFin < CHALK_IMPACT_LOCAL_P && currFin >= CHALK_IMPACT_LOCAL_P) {
+        shakeEnergyRef.current = Math.min(1, shakeEnergyRef.current + 0.72);
+      }
     } else if (scrollDelta < -0.0002) {
-      // Immediately damp shake when rewinding backward
       shakeEnergyRef.current *= 0.65;
     }
-
     shakeEnergyRef.current = Math.max(0, shakeEnergyRef.current - dt * 4.5);
 
-    const posScratch = posScratchRef.current;
-    const lookScratch = lookScratchRef.current;
-    positionCurve.getPointAt(p, posScratch);
-    lookCurve.getPointAt(p, lookScratch);
+    // Compute smooth world flip rotation (0 -> PI). Camera stays strictly upright!
+    // Complete most of the flip (0 -> 180°) while weights are RIGHT IN FRONT of the camera,
+    // before gliding forward into Scene 3.
+    const flipRaw = rangeProgress(p, gravityFlip.start, gravityFlip.end);
+    const flipRollProgress = smoothSine(rangeProgress(flipRaw, 0.0, 0.72));
+    if (flipGroupRef.current) {
+      flipGroupRef.current.rotation.z = flipRollProgress * Math.PI;
+      // Hide Scene 1+2 cleanly the moment Scene 3 starts so zero extra lights/meshes run in Scene 3
+      flipGroupRef.current.visible = p < loadBar.start;
+    }
+    if (shutterVisibleRef.current) {
+      shutterVisibleRef.current.visible = p < gravityFlip.start;
+    }
+
+    const s1EndLookY = 1.65;
+    const s1EndLookZ = -7.2;
+    const s2EndPosY = isMobile ? 2.08 : 1.82;
+    const s2EndPosZ = isMobile ? -4.25 : -4.95;
+    const s2EndLookY = 1.05;
+    const s2EndLookZ = -9.2;
+    const s3StartPosY = isMobile ? 2.18 : 1.98;
+
+    if (p <= shutter.end) {
+      const u = rangeProgress(p, shutter.start, shutter.end);
+      s1Curve.getPointAt(u, pos);
+      const eu = smoothSine(u);
+      look.set(
+        0.0,
+        THREE.MathUtils.lerp(1.92, s1EndLookY, eu),
+        THREE.MathUtils.lerp(0.0, s1EndLookZ, eu)
+      );
+    } else if (p <= drop.end) {
+      const u = rangeProgress(p, drop.start, drop.end);
+      s2Curve.getPointAt(u, pos);
+      const eu = smoothSine(u);
+      // Exact match at u=0 with shutter.end (zero lookAt/rotation snap!)
+      look.set(
+        0.0,
+        THREE.MathUtils.lerp(s1EndLookY, s2EndLookY, eu),
+        THREE.MathUtils.lerp(s1EndLookZ, s2EndLookZ, eu)
+      );
+    } else if (p <= gravityFlip.end) {
+      // Two-beat seamless transition:
+      // 1) Beat 1 (0 -> 0.55): pull subtly back & center on floating weights as room flips 180°
+      // 2) Beat 2 (0.45 -> 1.0): smoothly glide forward from the flipped room straight into Scene 3
+      const glideU = smoothSine(rangeProgress(flipRaw, 0.42, 1.0));
+      const holdDip = Math.sin(rangeProgress(flipRaw, 0.0, 0.55) * Math.PI) * 0.45;
+      const midY = THREE.MathUtils.lerp(s2EndPosY, s3StartPosY, smoothSine(flipRaw));
+
+      pos.set(
+        0.0,
+        midY + Math.sin(flipRaw * Math.PI) * 0.22,
+        THREE.MathUtils.lerp(s2EndPosZ, s3StartZ, glideU) + holdDip * (1 - glideU)
+      );
+
+      // Look target smoothly shifts from floating weights to the Scene 3 barbell with zero cut
+      const lookU = smoothSine(rangeProgress(flipRaw, 0.28, 1.0));
+      const floatFocusY = THREE.MathUtils.lerp(s2EndLookY, 2.05, smoothSine(rangeProgress(flipRaw, 0.0, 0.45)));
+      look.set(
+        0.0,
+        THREE.MathUtils.lerp(floatFocusY, s3StartLookY, lookU),
+        THREE.MathUtils.lerp(s2EndLookZ, -23.0, lookU)
+      );
+    } else if (p <= loadBar.end) {
+      // Scene 3: exact match at u=0 with gravityFlip.end on BOTH desktop and mobile!
+      const u = rangeProgress(p, loadBar.start, loadBar.end);
+      pos.set(
+        Math.sin(u * Math.PI) * 0.38,
+        THREE.MathUtils.lerp(s3StartPosY, isMobile ? 2.02 : 1.88, u),
+        THREE.MathUtils.lerp(s3StartZ, s3EndZ, u)
+      );
+      look.set(0.0, s3StartLookY, -23.0);
+    } else if (p <= spotlightCorridor.end) {
+      // Scene 4: seamless low-height chase behind the rolling 12M plate
+      const localP = rangeProgress(p, spotlightCorridor.start, spotlightCorridor.end);
+      const plateState = getRollingPlateState(localP);
+      const entryBlend = smoothSine(rangeProgress(localP, 0.0, 0.14));
+
+      const s3EndX = 0.0;
+      const s3EndY = isMobile ? 2.02 : 1.88;
+      const chaseBehind = isMobile ? 5.6 : 4.55;
+      const chaseY = isMobile ? 1.18 : 0.92;
+      const chaseZ = plateState.z + chaseBehind;
+      const chaseX = plateState.x * 0.3 + Math.sin(localP * Math.PI * 2) * 0.18;
+
+      pos.set(
+        THREE.MathUtils.lerp(s3EndX, chaseX, entryBlend),
+        THREE.MathUtils.lerp(s3EndY, chaseY, entryBlend),
+        THREE.MathUtils.lerp(s3EndZ, chaseZ, entryBlend)
+      );
+
+      // Keep rolling plate & lamps cleanly ABOVE bottom card on 360px phones
+      const chaseLookY = isMobile ? 0.55 : 0.96;
+      const chaseLookZ = plateState.z - 5.2;
+      look.set(
+        0.0,
+        THREE.MathUtils.lerp(s3StartLookY, chaseLookY, entryBlend),
+        THREE.MathUtils.lerp(-23.0, chaseLookZ, entryBlend)
+      );
+    } else if (p <= ironGallery.end) {
+      // Scene 5: ONE continuous arc-length spline at constant speed (zero double-easing!)
+      const localP = rangeProgress(p, ironGallery.start, ironGallery.end);
+      s5PosCurve.getPointAt(localP, pos);
+      s5LookCurve.getPointAt(localP, look);
+    } else {
+      // Scene 6: Chalk Wall Finale — exact continuous handoff from Scene 5 end
+      const localP = rangeProgress(p, chalkWallFinale.start, chalkWallFinale.end);
+      const s5EndY = isMobile ? 2.48 : 2.52;
+      const s5EndZ = GALLERY_EXIT_WALL_Z + 4.0;
+      const s5EndLookY = isMobile ? 2.44 : 2.48;
+
+      // Subtle pull-back during kettlebell smash & logo hold so full neon logo frames crisply
+      const pullBack = smoothSine(rangeProgress(localP, 0.45, 0.80));
+      pos.set(
+        0.0,
+        THREE.MathUtils.lerp(s5EndY, 2.32, pullBack),
+        THREE.MathUtils.lerp(s5EndZ, CHALK_WALL_Z + (isMobile ? 6.6 : 5.6), pullBack)
+      );
+      look.set(0.0, THREE.MathUtils.lerp(s5EndLookY, 2.32, pullBack), CHALK_WALL_Z);
+    }
 
     if (shakeEnergyRef.current > 0.001) {
       const amp = shakeEnergyRef.current * shakeEnergyRef.current * 0.042;
       const t = performance.now() * 0.055;
-      posScratch.x += Math.sin(t * 1.9) * amp;
-      posScratch.y += Math.cos(t * 2.3) * amp * 0.85;
+      pos.x += Math.sin(t * 1.9) * amp;
+      pos.y += Math.cos(t * 2.3) * amp * 0.85;
     }
 
-    camera.position.copy(posScratch);
-    camera.lookAt(lookScratch);
+    camera.up.set(0, 1, 0);
+    camera.position.copy(pos);
+    camera.lookAt(look);
+
+    // Dynamic camera-view culling (both forward and reverse scroll directions)
+    if (scene3GroupRef.current) {
+      scene3GroupRef.current.visible = camera.position.z > -28.8;
+    }
+    if (scene4GroupRef.current) {
+      scene4GroupRef.current.visible = camera.position.z > CORRIDOR_END_Z - 0.5;
+    }
   });
 
-  return null;
+  return (
+    <>
+      <color attach="background" args={["#070807"]} />
+      <fogExp2 attach="fog" args={["#070807", isMobile ? 0.068 : 0.056]} />
+
+      {/* Shared ambient + hemisphere fill kept outside flipGroupRef so Scene 3 stays lit */}
+      <ambientLight intensity={0.34} color="#b8c0b8" />
+      <hemisphereLight args={["#9aa69a", "#0c0e0c", 0.45]} />
+
+      {/* Scenes 1 & 2 wrapped in the Gravity Flip pivot (ceiling y=5.1 flips to y=0.0!) */}
+      <group position={[0, PIVOT_Y, 0]} ref={flipGroupRef}>
+        <group position={[0, -PIVOT_Y, 0]}>
+          <BasementEnvironment isMobile={isMobile} />
+          <group ref={shutterVisibleRef}>
+            <SteelShutter
+              progressRef={progressRef}
+              modelUrl={manifest.shutter}
+              isMobile={isMobile}
+            />
+          </group>
+          {bakedData ? (
+            <BakedWeights
+              data={bakedData}
+              progressRef={progressRef}
+              dumbbellUrl={manifest.dumbbell}
+              weightPlateUrl={manifest.weightPlate}
+              isMobile={isMobile}
+            />
+          ) : null}
+        </group>
+      </group>
+
+      {/* Scene 3 sits in completely normal upright coordinates (+Y up, floor y=0) */}
+      <group ref={scene3GroupRef}>
+        <LoadTheBarScene
+          progressRef={progressRef}
+          barbellUrl={manifest.barbell}
+          weightPlateUrl={manifest.weightPlate}
+          isMobile={isMobile}
+        />
+      </group>
+
+      {/* Scene 4 — Spotlight Corridor (extends behind Scene 3 in normal upright space) */}
+      <group ref={scene4GroupRef}>
+        <SpotlightCorridorScene progressRef={progressRef} isMobile={isMobile} />
+      </group>
+
+      {/* Scene 5 — Iron Gallery (5 hanging steel frames + lit exit wall) */}
+      <IronGalleryScene
+        progressRef={progressRef}
+        isMobile={isMobile}
+        onSelectFrame={onSelectGalleryFrame}
+      />
+
+      {/* Scene 6 — Chalk Wall Finale (chalk reviews -> kettlebell smash -> neon logo hold) */}
+      <ChalkWallFinaleScene progressRef={progressRef} isMobile={isMobile} />
+    </>
+  );
 }
 
 type IronUndergroundCanvasProps = {
@@ -116,20 +394,23 @@ type IronUndergroundCanvasProps = {
   isVisible: boolean;
   onReady: () => void;
   onContextLost: () => void;
+  onSelectGalleryFrame: (index: number) => void;
 };
 
-export function IronUndergroundCanvas({
+export const IronUndergroundCanvas = memo(function IronUndergroundCanvas({
   progressRef,
   isMobile,
   isVisible,
   onReady,
   onContextLost,
+  onSelectGalleryFrame,
 }: IronUndergroundCanvasProps) {
   const [bakedData, setBakedData] = useState<BakedWeightsData | null>(null);
   const [manifest, setManifest] = useState<ModelManifest>({
     shutter: null,
     dumbbell: null,
     weightPlate: null,
+    barbell: null,
   });
   const readyFiredRef = useRef(false);
 
@@ -149,9 +430,7 @@ export function IronUndergroundCanvas({
         if (weights) setBakedData(weights);
         if (models) setManifest(models);
       })
-      .catch(() => {
-        // Non-fatal: shutter and environment still render cleanly
-      });
+      .catch(() => {});
 
     return () => {
       active = false;
@@ -166,13 +445,13 @@ export function IronUndergroundCanvas({
 
   return (
     <Canvas
-      dpr={isMobile ? [1, 1.25] : [1, 1.75]}
-      shadows={!isMobile}
+      dpr={isMobile ? [1, 1] : [1, 1.35]}
+      shadows={false}
       frameloop={isVisible ? "always" : "never"}
       camera={{
-        fov: isMobile ? 54 : 44,
+        fov: isMobile ? 56 : 45,
         near: 0.1,
-        far: 45,
+        far: 62,
         position: [0, isMobile ? 2.05 : 1.85, isMobile ? 7.6 : 6.7],
       }}
       gl={{
@@ -180,7 +459,7 @@ export function IronUndergroundCanvas({
         alpha: false,
         powerPreference: isMobile ? "low-power" : "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.05,
+        toneMappingExposure: 1.08,
       }}
       onCreated={({ gl }) => {
         const canvas = gl.domElement;
@@ -193,26 +472,13 @@ export function IronUndergroundCanvas({
       }}
       className="h-full w-full"
     >
-      <CameraRig
+      <SceneRig
         progressRef={progressRef}
         bakedData={bakedData}
+        manifest={manifest}
         isMobile={isMobile}
+        onSelectGalleryFrame={onSelectGalleryFrame}
       />
-      <BasementEnvironment isMobile={isMobile} />
-      <SteelShutter
-        progressRef={progressRef}
-        modelUrl={manifest.shutter}
-        isMobile={isMobile}
-      />
-      {bakedData ? (
-        <BakedWeights
-          data={bakedData}
-          progressRef={progressRef}
-          dumbbellUrl={manifest.dumbbell}
-          weightPlateUrl={manifest.weightPlate}
-          isMobile={isMobile}
-        />
-      ) : null}
     </Canvas>
   );
-}
+});

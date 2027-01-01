@@ -22,9 +22,6 @@ function makeSeeded(seed: number) {
   };
 }
 
-/**
- * Volumetric-style additive light beam cone shader (zero expensive raymarching).
- */
 function createBeamMaterial(colorHex: string, opacity: number) {
   return new THREE.ShaderMaterial({
     transparent: true,
@@ -63,6 +60,11 @@ function createBeamMaterial(colorHex: string, opacity: number) {
   });
 }
 
+/**
+ * Scenes 1 & 2 basement bay (z = 0 to -15.2).
+ * Rear bulkhead at z = -15.2 is open so the Gravity Flip seamlessly leads into
+ * the upright Scene 3 bay ahead at z = -23.0 with zero wall pop.
+ */
 export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
   const accent = gymConfig.colors.accent;
   const dustRef = useRef<THREE.Points | null>(null);
@@ -81,15 +83,14 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
     [isMobile]
   );
 
-  // Ambient chalk dust field
   const dustGeometry = useMemo(() => {
-    const count = isMobile ? 220 : 620;
+    const count = isMobile ? 200 : 560;
     const positions = new Float32Array(count * 3);
     const rng = makeSeeded(2026);
     for (let i = 0; i < count; i++) {
       positions[i * 3] = (rng() - 0.5) * 11;
       positions[i * 3 + 1] = 0.2 + rng() * 4.8;
-      positions[i * 3 + 2] = 6.5 - rng() * 20;
+      positions[i * 3 + 2] = 6.5 - rng() * 22;
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
@@ -119,7 +120,6 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
     dustGeometry,
   ]);
 
-  // Subtle upward/sideways chalk drift
   useFrame((_, delta) => {
     if (!dustRef.current) return;
     const dt = Math.min(delta, 0.05);
@@ -131,21 +131,8 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
 
   return (
     <group>
-      <color attach="background" args={["#070807"]} />
-      <fogExp2 attach="fog" args={["#070807", isMobile ? 0.072 : 0.062]} />
+      <directionalLight position={[3.5, 6.5, 8.5]} intensity={1.35} color="#d7dfd5" />
 
-      {/* Base industrial lighting */}
-      <ambientLight intensity={0.32} color="#b8c0b8" />
-      <hemisphereLight args={["#9aa69a", "#0c0e0c", 0.42]} />
-
-      {/* Front exterior cold spill light hitting the steel shutter */}
-      <directionalLight
-        position={[3.5, 6.5, 8.5]}
-        intensity={1.35}
-        color="#d7dfd5"
-      />
-
-      {/* Overhead hero lime spotlight on the weight drop platform */}
       <spotLight
         position={[0, 5.6, -8.2]}
         angle={0.58}
@@ -154,21 +141,16 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
         distance={18}
         decay={2}
         color={accent}
-        castShadow={!isMobile}
-        shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0004}
       />
 
-      {/* Back rim light to separate dark rubber weights from rear concrete wall */}
       <pointLight
-        position={[0, 2.2, -12.8]}
+        position={[0, 2.2, -13.2]}
         intensity={isMobile ? 10 : 18}
         distance={12}
         decay={2}
         color={accent}
       />
 
-      {/* Warm-neutral fill above the corridor */}
       <pointLight
         position={[0, 3.8, -3.5]}
         intensity={isMobile ? 5 : 9}
@@ -183,7 +165,7 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
         position={[0, 0, -3.5]}
         receiveShadow={!isMobile}
       >
-        <planeGeometry args={[20, 28]} />
+        <planeGeometry args={[20, 24]} />
         <meshStandardMaterial
           map={concreteFloor.map}
           bumpMap={concreteFloor.bumpMap}
@@ -193,9 +175,9 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
         />
       </mesh>
 
-      {/* Left & right concrete basement walls */}
-      <mesh position={[-5.4, 2.6, -7.2]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[18, 5.4]} />
+      {/* Left & right concrete walls */}
+      <mesh position={[-5.4, 2.55, -7.6]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[16.2, 5.2]} />
         <meshStandardMaterial
           map={concreteWall.map}
           bumpMap={concreteWall.bumpMap}
@@ -204,8 +186,8 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
           metalness={0.05}
         />
       </mesh>
-      <mesh position={[5.4, 2.6, -7.2]} rotation={[0, -Math.PI / 2, 0]}>
-        <planeGeometry args={[18, 5.4]} />
+      <mesh position={[5.4, 2.55, -7.6]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[16.2, 5.2]} />
         <meshStandardMaterial
           map={concreteWall.map}
           bumpMap={concreteWall.bumpMap}
@@ -215,25 +197,63 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
         />
       </mesh>
 
-      {/* Rear concrete wall */}
-      <mesh position={[0, 2.6, -15.2]}>
-        <planeGeometry args={[12, 5.4]} />
+      {/* Open transition bulkhead framing the Gravity Flip tunnel at z = -15.2 */}
+      <group position={[0, 0, -15.2]}>
+        <mesh position={[-4.3, 2.55, 0]}>
+          <boxGeometry args={[2.3, 5.2, 0.5]} />
+          <meshStandardMaterial color="#141714" roughness={0.92} metalness={0.12} />
+        </mesh>
+        <mesh position={[4.3, 2.55, 0]}>
+          <boxGeometry args={[2.3, 5.2, 0.5]} />
+          <meshStandardMaterial color="#141714" roughness={0.92} metalness={0.12} />
+        </mesh>
+        <mesh position={[0, 4.92, 0]}>
+          <boxGeometry args={[6.5, 0.4, 0.5]} />
+          <meshStandardMaterial color="#141714" roughness={0.9} metalness={0.15} />
+        </mesh>
+        {/* Subtle lime archway guide */}
+        <mesh position={[0, 4.7, 0.26]}>
+          <boxGeometry args={[5.8, 0.04, 0.04]} />
+          <meshStandardMaterial
+            color={accent}
+            emissive={accent}
+            emissiveIntensity={1.6}
+            roughness={0.25}
+          />
+        </mesh>
+      </group>
+
+      {/* Ceiling slab (becomes the new floor at y = 0 after 180° flip!) */}
+      <mesh position={[0, 5.1, -7.6]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[12, 16.2]} />
         <meshStandardMaterial
-          map={concreteWall.map}
-          bumpMap={concreteWall.bumpMap}
-          bumpScale={0.05}
-          roughness={0.94}
-          metalness={0.06}
+          map={concreteFloor.map}
+          color="#161916"
+          roughness={0.9}
+          metalness={0.1}
         />
       </mesh>
 
-      {/* Ceiling slab */}
-      <mesh position={[0, 5.1, -7.2]} rotation={[Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[12, 18]} />
-        <meshStandardMaterial color="#0e100e" roughness={0.95} metalness={0.1} />
+      {/* Ceiling lime guide rails that visually become floor lanes when flipped */}
+      <mesh position={[-2.1, 5.06, -9.2]}>
+        <boxGeometry args={[0.06, 0.03, 9.2]} />
+        <meshStandardMaterial
+          color={accent}
+          emissive={accent}
+          emissiveIntensity={1.1}
+          roughness={0.25}
+        />
+      </mesh>
+      <mesh position={[2.1, 5.06, -9.2]}>
+        <boxGeometry args={[0.06, 0.03, 9.2]} />
+        <meshStandardMaterial
+          color={accent}
+          emissive={accent}
+          emissiveIntensity={1.1}
+          roughness={0.25}
+        />
       </mesh>
 
-      {/* Concrete structural pillars & ceiling beams */}
       {pillarZ.map((z) => (
         <group key={z} position={[0, 0, z]}>
           <mesh position={[-4.9, 2.55, 0]}>
@@ -248,7 +268,6 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
             <boxGeometry args={[10.4, 0.36, 0.55]} />
             <meshStandardMaterial color="#151815" roughness={0.88} metalness={0.22} />
           </mesh>
-          {/* Thin lime LED strip under alternating ceiling beams */}
           {z === -5.8 || z === -9.4 ? (
             <mesh position={[0, 4.58, 0]}>
               <boxGeometry args={[4.4, 0.04, 0.06]} />
@@ -263,7 +282,7 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
         </group>
       ))}
 
-      {/* Rubber deadlift platform (top surface at y = 0.08, matches baked physics!) */}
+      {/* Rubber deadlift platform (top surface y = 0.08 matches baked physics) */}
       <group position={[0, 0.04, -9.2]}>
         <mesh receiveShadow={!isMobile}>
           <boxGeometry args={[8.4, 0.08, 5.6]} />
@@ -275,7 +294,6 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
             metalness={0.08}
           />
         </mesh>
-        {/* Subtle lime trim around the drop zone */}
         <mesh position={[0, 0.042, 2.79]}>
           <boxGeometry args={[8.4, 0.015, 0.05]} />
           <meshStandardMaterial
@@ -296,7 +314,7 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
         </mesh>
       </group>
 
-      {/* Low lime strip glowing right behind the steel shutter doorway */}
+      {/* Low lime glow strip right behind shutter doorway */}
       <mesh position={[0, 0.03, -0.55]}>
         <boxGeometry args={[5.0, 0.03, 0.08]} />
         <meshStandardMaterial
@@ -307,23 +325,15 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
         />
       </mesh>
 
-      {/* Volumetric-style light beam cones */}
-      <mesh
-        position={[0, 2.7, -9.2]}
-        material={beamLime}
-      >
+      <mesh position={[0, 2.7, -9.2]} material={beamLime}>
         <cylinderGeometry args={[0.9, 3.8, 5.4, isMobile ? 16 : 24, 1, true]} />
       </mesh>
       {!isMobile ? (
-        <mesh
-          position={[0, 2.6, -5.8]}
-          material={beamCool}
-        >
+        <mesh position={[0, 2.6, -5.8]} material={beamCool}>
           <cylinderGeometry args={[0.7, 2.9, 5.2, 20, 1, true]} />
         </mesh>
       ) : null}
 
-      {/* Floating ambient chalk dust */}
       <points ref={dustRef} geometry={dustGeometry}>
         <pointsMaterial
           map={dustSprite}
