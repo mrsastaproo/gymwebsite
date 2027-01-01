@@ -38,6 +38,7 @@ import { FlatHomePage } from "./FlatHomePage";
 import { PlansToFooterSections } from "./FlatHomeSections";
 import { GalleryLightbox } from "./GalleryLightbox";
 import { Header } from "./Header";
+import { MobileRealPage } from "./MobileRealPage";
 import { ScrollSvgDecor } from "./ScrollSvgDecor";
 
 // Next.js 16 rule: ssr: false must live inside a Client Component.
@@ -66,7 +67,7 @@ export function JourneyExperience() {
   const { copy } = gymConfig;
   const whatsappUrl = getWhatsAppUrl();
 
-  const [mode, setMode] = useState<"checking" | "3d" | "flat">("checking");
+  const [mode, setMode] = useState<"checking" | "3d" | "flat" | "mobile">("checking");
   const [isMobile, setIsMobile] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(true);
@@ -104,12 +105,18 @@ export function JourneyExperience() {
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      const mobile =
-        window.innerWidth < 768 ||
-        window.matchMedia("(pointer: coarse)").matches;
+      // Screens under 768px get the dedicated zero-WebGL real-photo mobile page (native scroll!)
+      if (window.innerWidth < 768) {
+        setIsMobile(true);
+        lastWidthRef.current = window.innerWidth;
+        setMode("mobile");
+        return;
+      }
+
+      const mobile = window.matchMedia("(pointer: coarse)").matches;
       setIsMobile(mobile);
       lastWidthRef.current = window.innerWidth;
-      // Lock track height in px so opening the phone soft keyboard doesn't jump scroll progress
+      // Lock track height in px so opening the soft keyboard doesn't jump scroll progress
       setLockedTrackHeightPx(
         Math.round((window.innerHeight * JOURNEY_TIMELINE.totalVh) / 100)
       );
@@ -470,7 +477,12 @@ export function JourneyExperience() {
     setSceneReady(true);
   }, []);
 
-  // Flat fallback for reduced motion or no WebGL / context lost
+  // Dedicated zero-WebGL mobile page (< 768px) — native scroll, real photos, no Three.js/Lenis
+  if (mode === "mobile") {
+    return <MobileRealPage />;
+  }
+
+  // Flat fallback for reduced motion or no WebGL / context lost on desktop
   if (mode === "flat") {
     return <FlatHomePage notice={copy.hero.journey.reducedMotionNote} />;
   }

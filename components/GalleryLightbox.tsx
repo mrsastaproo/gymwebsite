@@ -2,18 +2,22 @@
 
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { galleryItems } from "@/data/sample";
+import { galleryItems, type GalleryItem } from "@/data/sample";
 
 type GalleryLightboxProps = {
   activeIndex: number | null;
   onChangeIndex: (next: number) => void;
   onClose: () => void;
+  items?: readonly GalleryItem[];
+  badgeLabel?: string;
 };
 
 export function GalleryLightbox({
   activeIndex,
   onChangeIndex,
   onClose,
+  items = galleryItems,
+  badgeLabel = "PLACEHOLDER",
 }: GalleryLightboxProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -25,20 +29,20 @@ export function GalleryLightbox({
       if (event.key === "Escape") {
         onClose();
       } else if (event.key === "ArrowLeft") {
-        onChangeIndex((activeIndex - 1 + galleryItems.length) % galleryItems.length);
+        onChangeIndex((activeIndex - 1 + items.length) % items.length);
       } else if (event.key === "ArrowRight") {
-        onChangeIndex((activeIndex + 1) % galleryItems.length);
+        onChangeIndex((activeIndex + 1) % items.length);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, onChangeIndex, onClose]);
+  }, [activeIndex, onChangeIndex, onClose, items.length]);
 
   if (activeIndex === null) return null;
 
-  const item = galleryItems[activeIndex];
-  const prevIdx = (activeIndex - 1 + galleryItems.length) % galleryItems.length;
-  const nextIdx = (activeIndex + 1) % galleryItems.length;
+  const item = items[activeIndex];
+  const prevIdx = (activeIndex - 1 + items.length) % items.length;
+  const nextIdx = (activeIndex + 1) % items.length;
 
   return (
     <div
@@ -53,8 +57,8 @@ export function GalleryLightbox({
       <div className="relative w-full max-w-4xl rounded-2xl border border-border bg-surface p-3 shadow-2xl sm:p-5">
         <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
           <div className="min-w-0">
-            <span className="text-[10px] font-bold tracking-[0.22em] text-accent uppercase">
-              {item.zone} • {activeIndex + 1} / {galleryItems.length} • PLACEHOLDER
+            <span className="text-xs font-bold tracking-[0.18em] text-accent uppercase">
+              {item.zone} • {activeIndex + 1} / {items.length} • {badgeLabel}
             </span>
             <h2
               id="gallery-lightbox-title"

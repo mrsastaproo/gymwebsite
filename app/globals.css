@@ -167,6 +167,19 @@
     transition: none !important;
   }
 
+  .mobile-shutter {
+    display: none !important;
+  }
+
+  .mobile-stamp,
+  .mobile-hero-zoom,
+  .mobile-marquee-track,
+  .mobile-slide-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   *,
   *::before,
   *::after {
@@ -174,4 +187,107 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Mobile-real pure CSS wow moments (zero JS scroll hijack, GPU transform/opacity only) */
+@keyframes mobile-shutter-slam {
+  0% {
+    transform: translate3d(0, 0%, 0);
+  }
+  72% {
+    transform: translate3d(0, -104%, 0);
+  }
+  86% {
+    transform: translate3d(0, -96.5%, 0);
+  }
+  100% {
+    transform: translate3d(0, -105%, 0);
+  }
+}
+
+.mobile-shutter {
+  background: repeating-linear-gradient(
+    to bottom,
+    #36302a 0px,
+    #36302a 24px,
+    #25201b 24px,
+    #25201b 27px,
+    #463e36 27px,
+    #463e36 30px
+  );
+  animation: mobile-shutter-slam 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+  will-change: transform;
+}
+
+@keyframes mobile-hero-kenburns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(0, -1.5%, 0);
+  }
+}
+
+.mobile-hero-zoom {
+  animation: mobile-hero-kenburns 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes mobile-headline-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.22) translate3d(0, 12px, 0);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.98) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.mobile-stamp {
+  opacity: 0;
+  animation: mobile-headline-stamp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes mobile-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mobile-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mobile-marquee-scroll 14s linear infinite;
+  will-change: transform;
+}
+
+.mobile-slide-in {
+  opacity: 0;
+  transform: translate3d(-26px, 0, 0);
+  transition:
+    opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-slide-in.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
