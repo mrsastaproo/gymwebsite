@@ -135,7 +135,7 @@ export function JourneyExperience() {
   }, []);
 
   // Scroll smoothly to any normalized progress inside #journey-track
-  const scrollToProgress = useCallback((targetP: number, duration = 0.95) => {
+  const scrollToProgress = useCallback((targetP: number, duration = 0.5) => {
     const track = trackRef.current;
     if (!track) return;
     const maxY = Math.max(0, track.offsetHeight - window.innerHeight);
@@ -148,19 +148,19 @@ export function JourneyExperience() {
   }, []);
 
   const handleGoToPlans = useCallback(() => {
-    scrollToProgress(getPlanStepProgress(1), 1.05);
+    scrollToProgress(getPlanStepProgress(1), 0.55);
   }, [scrollToProgress]);
 
   const handleGoToTrainers = useCallback(() => {
-    scrollToProgress(getTrainersSceneProgress(), 1.05);
+    scrollToProgress(getTrainersSceneProgress(), 0.55);
   }, [scrollToProgress]);
 
   const handleGoToGallery = useCallback(() => {
-    scrollToProgress(getGallerySceneProgress(), 1.1);
+    scrollToProgress(getGallerySceneProgress(), 0.55);
   }, [scrollToProgress]);
 
   const handleGoToReviews = useCallback(() => {
-    scrollToProgress(getReviewsSceneProgress(), 1.1);
+    scrollToProgress(getReviewsSceneProgress(), 0.55);
   }, [scrollToProgress]);
 
   // Jump cleanly straight to normal HTML sections (#free-trial / #location) from ANY scene
@@ -168,7 +168,7 @@ export function JourneyExperience() {
     const el = document.getElementById(id);
     if (!el) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -64, duration: 0.85 });
+      lenisRef.current.scrollTo(el, { offset: -64, duration: 0.45 });
     } else {
       el.scrollIntoView({ behavior: "smooth" });
     }
@@ -210,7 +210,7 @@ export function JourneyExperience() {
   const handlePlanTab = useCallback(
     (idx: 0 | 1 | 2) => {
       setActivePlanIdx(idx);
-      scrollToProgress(getPlanStepProgress(idx), 0.72);
+      scrollToProgress(getPlanStepProgress(idx), 0.4);
     },
     [scrollToProgress]
   );
@@ -224,7 +224,7 @@ export function JourneyExperience() {
     gsap.registerPlugin(ScrollTrigger);
 
     const lenis = new Lenis({
-      lerp: 0.088,
+      lerp: 0.28,
       smoothWheel: true,
       syncTouch: false,
     });

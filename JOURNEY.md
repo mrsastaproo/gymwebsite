@@ -11,7 +11,9 @@ One continuous camera journey through an underground gym, followed by normal HTM
 | 3 | Load the Bar | Membership plans | Giant bending barbell (built). `1M` / `3M` / `12M` steps slide on bigger plate pairs + Compare modal | Outer 12M plate drops off and rolls; camera chases it |
 | 4 | Spotlight Corridor | Trainers | Plate rolls down a dark tunnel (built). Overhead lamps flicker on with dust puffs, revealing alternating trainer cards | Plate hits a punching bag; brief swing past lens |
 | 5 | Iron Gallery | Gallery | 5 steel frames hang on chains, weave and swing (built). Tap-safe click opens scroll-locked lightbox with Prev/Next | Dive through last frame onto lit concrete wall |
-| 6 | Chalk Wall Finale | Reviews & brand reveal | Concrete wall, chalk dust writes 3 sample reviews (built). Kettlebell smashes wall; debris flies in and assembles into the gym logo + full name with lime neon hold | Clean cross-fade into normal HTML Free Trial form, Location & Footer |
+| 6 | Chalk Wall Finale | Reviews & brand reveal | Lit concrete wall, subtle chalk dust behind 3 sample reviews (built). Simple, well-lit brushed-steel & lime neon frame reveals the gym logo + full name (no kettlebell smash) | Clean cross-fade into normal HTML Free Trial form, Location & Footer |
+
+Total scroll length is tuned fast (`840vh`, 40% shorter than the original `1400vh`) with crisp Lenis smoothing (`lerp: 0.28`).
 
 Scroll-drawn SVG thread: hanging chains and bottom heartbeat line run through the 3D journey and reverse cleanly on scroll-back.
 

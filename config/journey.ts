@@ -19,14 +19,14 @@ export type JourneySceneDef = {
 };
 
 export const JOURNEY_SCENES: readonly JourneySceneDef[] = [
-  { id: "shutter", label: "Steel Shutter", scrollVh: 150 },
-  { id: "drop", label: "The Drop", scrollVh: 210 },
-  { id: "gravityFlip", label: "Gravity Flip", scrollVh: 95 },
-  { id: "loadBar", label: "Load the Bar", scrollVh: 255 },
-  { id: "spotlightCorridor", label: "Spotlight Corridor", scrollVh: 220 },
-  { id: "ironGallery", label: "Iron Gallery", scrollVh: 220 },
-  // Final 3D scene replacing old scenes 6–8: reviews, smash, neon logo hold
-  { id: "chalkWallFinale", label: "Chalk Wall Finale", scrollVh: 250 },
+  { id: "shutter", label: "Steel Shutter", scrollVh: 90 },
+  { id: "drop", label: "The Drop", scrollVh: 125 },
+  { id: "gravityFlip", label: "Gravity Flip", scrollVh: 55 },
+  { id: "loadBar", label: "Load the Bar", scrollVh: 155 },
+  { id: "spotlightCorridor", label: "Spotlight Corridor", scrollVh: 130 },
+  { id: "ironGallery", label: "Iron Gallery", scrollVh: 135 },
+  // Final 3D scene: reviews & simple well-lit neon logo hold
+  { id: "chalkWallFinale", label: "Chalk Wall Finale", scrollVh: 150 },
 ] as const;
 
 export type SceneRange = {
