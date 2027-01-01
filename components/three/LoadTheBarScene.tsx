@@ -316,25 +316,25 @@ export function LoadTheBarScene({
         />
       </mesh>
 
-      {/* Open dark archway framing the Scene 4 Spotlight Corridor tunnel ahead */}
+      {/* Open warm archway framing the corridor tunnel ahead */}
       <group position={[0, 0, -5.6]}>
         <mesh position={[-4.5, 2.55, 0]}>
           <boxGeometry args={[2.2, 5.2, 0.45]} />
-          <meshStandardMaterial color="#111311" roughness={0.94} metalness={0.08} />
+          <meshStandardMaterial color="#2c2621" roughness={0.94} metalness={0.08} />
         </mesh>
         <mesh position={[4.5, 2.55, 0]}>
           <boxGeometry args={[2.2, 5.2, 0.45]} />
-          <meshStandardMaterial color="#111311" roughness={0.94} metalness={0.08} />
+          <meshStandardMaterial color="#2c2621" roughness={0.94} metalness={0.08} />
         </mesh>
         <mesh position={[0, 4.92, 0]}>
           <boxGeometry args={[7.0, 0.4, 0.45]} />
-          <meshStandardMaterial color="#111311" roughness={0.94} metalness={0.1} />
+          <meshStandardMaterial color="#2c2621" roughness={0.94} metalness={0.1} />
         </mesh>
       </group>
 
       <mesh position={[0, 5.1, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[12, 17]} />
-        <meshStandardMaterial color="#0d0f0d" roughness={0.95} metalness={0.1} />
+        <meshStandardMaterial color="#221d19" roughness={0.95} metalness={0.1} />
       </mesh>
 
       <mesh position={[0, 4.92, -0.2]}>
@@ -342,30 +342,30 @@ export function LoadTheBarScene({
         <meshBasicMaterial color={accent} />
       </mesh>
 
-      {/* Lean lighting: 1 hero spotLight + 1 rear lime rim pointLight for silhouette glow */}
+      {/* Lean warm lighting: 1 hero spotLight + 1 rear burnt-orange rim + warm front fill */}
       <spotLight
         ref={spotLightRef}
         position={[0, 4.85, 1.1]}
-        angle={0.68}
+        angle={0.72}
         penumbra={0.85}
-        intensity={46}
-        distance={18}
+        intensity={54}
+        distance={20}
         decay={2}
         color={accent}
       />
       <pointLight
         position={[0, 2.2, -3.6]}
-        intensity={isMobile ? 16 : 24}
-        distance={14}
+        intensity={isMobile ? 22 : 30}
+        distance={16}
         decay={2}
         color={accent}
       />
       <pointLight
         position={[0, 2.4, 3.6]}
-        intensity={isMobile ? 8 : 12}
-        distance={12}
+        intensity={isMobile ? 16 : 24}
+        distance={16}
         decay={2}
-        color="#d7dfd5"
+        color="#f5e7d5"
       />
 
       <group position={[0, 0.04, 0]}>
@@ -389,11 +389,11 @@ export function LoadTheBarScene({
         <group key={x} position={[x, 0, 0]}>
           <mesh position={[0, 1.48, 0]}>
             <boxGeometry args={[0.14, 2.96, 0.14]} />
-            <meshStandardMaterial color="#1f231f" roughness={0.5} metalness={0.78} />
+            <meshStandardMaterial color="#342e28" roughness={0.5} metalness={0.74} />
           </mesh>
           <mesh position={[0, 0.11, 0]}>
             <boxGeometry args={[0.28, 0.08, 1.1]} />
-            <meshStandardMaterial color="#181b18" roughness={0.55} metalness={0.75} />
+            <meshStandardMaterial color="#2a241f" roughness={0.55} metalness={0.72} />
           </mesh>
           <mesh position={[0, BAR_Y - 0.07, 0.02]}>
             <boxGeometry args={[0.18, 0.08, 0.22]} />

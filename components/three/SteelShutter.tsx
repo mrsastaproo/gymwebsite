@@ -142,10 +142,10 @@ function ProceduralShutter({
       <pointLight
         ref={rimLightRef}
         position={[0, 1.0, -1.4]}
-        distance={10}
+        distance={12}
         decay={2}
         color={accent}
-        intensity={8}
+        intensity={14}
       />
 
       <group ref={slatPanelRef} position={[0, 0, 0.05]}>
@@ -161,17 +161,17 @@ function ProceduralShutter({
                 <meshStandardMaterial
                   map={steel.map}
                   roughnessMap={steel.roughnessMap}
-                  color={isBottomBar ? "#1b1f1c" : i % 2 === 0 ? "#303531" : "#272b28"}
+                  color={isBottomBar ? "#2a241f" : i % 2 === 0 ? "#423b34" : "#36302a"}
                   roughness={isBottomBar ? 0.45 : 0.56}
-                  metalness={0.82}
+                  metalness={0.78}
                 />
               </mesh>
               <mesh position={[0, 0, 0.046]}>
                 <boxGeometry args={[OPENING_WIDTH - 0.08, 0.035, 0.025]} />
                 <meshStandardMaterial
-                  color="#3b413c"
+                  color="#524940"
                   roughness={0.42}
-                  metalness={0.88}
+                  metalness={0.82}
                 />
               </mesh>
               {isBottomBar ? (
@@ -191,7 +191,7 @@ function ProceduralShutter({
 
         <mesh position={[0, 0.42, 0.1]}>
           <boxGeometry args={[0.72, 0.14, 0.06]} />
-          <meshStandardMaterial color="#181b18" roughness={0.4} metalness={0.88} />
+          <meshStandardMaterial color="#2a241f" roughness={0.4} metalness={0.84} />
         </mesh>
       </group>
     </group>

@@ -120,12 +120,12 @@ export function ChalkWallFinaleScene({
       if (m) m.opacity = reveal;
     }
 
-    // Warm overhead white key light keeps the concrete wall & logo brightly lit (never gloomy/dark)
+    // Warm overhead white key light keeps the concrete wall & logo brightly lit
     if (keyLightRef.current) {
-      keyLightRef.current.intensity = (isMobile ? 16 : 24) + reveal * (isMobile ? 20 : 28);
+      keyLightRef.current.intensity = (isMobile ? 22 : 32) + reveal * (isMobile ? 22 : 32);
     }
     if (limeLightRef.current) {
-      limeLightRef.current.intensity = reveal * (isMobile ? 14 : 22);
+      limeLightRef.current.intensity = reveal * (isMobile ? 16 : 24);
     }
   });
 
@@ -141,7 +141,7 @@ export function ChalkWallFinaleScene({
           map={concrete.map}
           bumpMap={concrete.bumpMap}
           bumpScale={0.03}
-          color="#3a403a"
+          color="#524a42"
           roughness={0.84}
           metalness={0.08}
         />
@@ -153,15 +153,15 @@ export function ChalkWallFinaleScene({
           map={dustSprite}
           size={isMobile ? 0.14 : 0.12}
           transparent
-          opacity={0.24}
+          opacity={0.22}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
-          color="#eef3ec"
+          color="#f4ece0"
           sizeAttenuation
         />
       </points>
 
-      {/* Simple, well-lit brushed-steel backing plate + lime neon frame */}
+      {/* Simple, well-lit brushed-steel backing plate + burnt-orange frame */}
       <group ref={logoStageRef} position={[0, 2.32, 0.22]} visible={false}>
         <mesh position={[0, 0, -0.05]}>
           <boxGeometry args={[frameHalfW * 2, frameHalfH * 2, 0.08]} />
@@ -169,7 +169,7 @@ export function ChalkWallFinaleScene({
             ref={plateMatRef}
             map={steel.map}
             roughnessMap={steel.roughnessMap}
-            color="#1c201c"
+            color="#2b2520"
             roughness={0.48}
             metalness={0.55}
             transparent
@@ -228,10 +228,10 @@ export function ChalkWallFinaleScene({
       <pointLight
         ref={keyLightRef}
         position={[0, 3.8, 3.6]}
-        intensity={24}
-        distance={16}
+        intensity={32}
+        distance={18}
         decay={2}
-        color="#f4f7f2"
+        color="#f8eee0"
       />
       <pointLight
         ref={limeLightRef}

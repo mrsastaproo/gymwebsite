@@ -501,23 +501,20 @@ export function JourneyExperience() {
         />
       </div>
 
-      {/* Skip to plans (jumps straight to Scene 3) + subtle 3D loading badge */}
+      {/* Subtle 3D loading badge (Iron Underground pill removed) + Skip to plans */}
       <div
         className={`pointer-events-none fixed left-0 right-0 top-20 z-40 mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 transition-opacity duration-200 sm:top-22 sm:px-6 lg:px-8 ${
           inJourneyView ? "opacity-100" : "opacity-0"
         }`}
       >
         <div className="pointer-events-auto flex items-center gap-2">
-          <span className="rounded-full border border-border/80 bg-[#090a09]/88 px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] text-accent uppercase">
-            {copy.hero.journey.themeLabel}
-          </span>
           {mode === "3d" && !sceneReady ? (
             <span
               role="status"
               aria-live="polite"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-[#090a09]/92 px-2.5 py-1 text-[10px] font-semibold text-muted"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/95 px-3 py-1 text-xs font-medium text-muted"
             >
-              <Loader2 className="h-3 w-3 animate-spin text-accent" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
               {copy.hero.journey.loading3D}
             </span>
           ) : null}
@@ -526,7 +523,7 @@ export function JourneyExperience() {
         <button
           type="button"
           onClick={handleGoToPlans}
-          className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-[#090a09]/92 px-3.5 text-[11px] font-bold tracking-wider text-foreground uppercase transition-colors hover:border-accent hover:text-accent ${
+          className={`inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-surface/95 px-3.5 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:border-accent hover:text-accent ${
             inJourneyView ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -538,7 +535,7 @@ export function JourneyExperience() {
       {/* Single fixed full-screen 3D viewport behind the scroll track; stops rendering & ignores taps in form */}
       <div
         ref={fixedStageRef}
-        className={`fixed inset-0 z-0 overflow-hidden bg-[#070807] ${
+        className={`fixed inset-0 z-0 overflow-hidden bg-background ${
           inJourneyView ? "visible" : "pointer-events-none invisible"
         }`}
       >
@@ -589,7 +586,7 @@ export function JourneyExperience() {
           className="relative z-20 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pb-20 pt-28 sm:px-6 lg:px-8"
         >
           <div className="max-w-2xl">
-            <span className="accent-tint-bg accent-tint-border inline-flex items-center gap-2 rounded-full border bg-[#090a09]/85 px-3 py-1 text-[10px] font-bold tracking-[0.18em] text-accent uppercase sm:text-[11px]">
+            <span className="tape-label font-hand text-base leading-none font-semibold tracking-wide">
               <span
                 aria-hidden="true"
                 className="h-1.5 w-1.5 rounded-full bg-accent"
@@ -597,15 +594,15 @@ export function JourneyExperience() {
               {copy.hero.eyebrow}
             </span>
 
-            <h1 className="mt-4 font-display text-5xl leading-[0.92] font-extrabold tracking-tight text-foreground uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)] sm:text-7xl lg:text-8xl">
+            <h1 className="mt-4 font-display text-5xl leading-[0.92] font-extrabold tracking-tight text-foreground uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.75)] sm:text-7xl lg:text-8xl">
               {copy.hero.headlineLine1}
               <br />
               {copy.hero.headlineLine2}
               <br />
-              <span className="text-accent">{copy.hero.headlineAccent}</span>
+              <span className="chalk-underline text-accent">{copy.hero.headlineAccent}</span>
             </h1>
 
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-foreground/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] sm:text-lg">
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-foreground/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-lg">
               {copy.hero.description}
             </p>
 
@@ -625,7 +622,7 @@ export function JourneyExperience() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-border bg-[#090a09]/92 px-6 text-sm font-bold tracking-wider text-foreground uppercase transition-colors hover:border-accent/60 hover:text-accent sm:w-auto"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-border bg-surface/95 px-6 text-sm font-bold tracking-wider text-foreground uppercase transition-colors hover:border-accent/60 hover:text-accent sm:w-auto"
               >
                 <MessageCircle className="h-4 w-4 text-accent" />
                 {copy.hero.secondaryCta}
@@ -639,27 +636,27 @@ export function JourneyExperience() {
           ref={scrollCueRef}
           className="pointer-events-none absolute bottom-14 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1.5 text-center sm:bottom-16"
         >
-          <span className="text-[10px] font-bold tracking-[0.22em] text-muted uppercase">
+          <span className="font-hand text-lg leading-none font-semibold text-foreground/90">
             {copy.hero.journey.scrollHint}
           </span>
           <ArrowDown className="h-4 w-4 text-accent" />
         </div>
 
-        {/* SCENE 2: Heading + sample key facts counters */}
+        {/* Facilities & key facts header */}
         <div
           ref={scene2HeaderRef}
           style={{ opacity: 0 }}
           className="pointer-events-none absolute left-0 right-0 top-32 z-20 mx-auto max-w-7xl px-3 sm:top-34 sm:px-6 lg:px-8"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-md rounded-xl border border-border/70 bg-[#090a09]/88 p-3 sm:border-none sm:bg-transparent sm:p-0">
-              <span className="text-[10px] font-bold tracking-[0.22em] text-accent uppercase sm:text-xs">
-                SCENE 02 • IRON DROP
+            <div className="rough-card max-w-md border border-border/80 bg-surface/92 p-3 sm:border-none sm:bg-transparent sm:p-0 sm:shadow-none">
+              <span className="font-hand text-lg leading-none font-semibold text-accent">
+                Our space
               </span>
-              <h2 className="mt-1 font-display text-3xl leading-[0.95] font-extrabold tracking-tight text-foreground uppercase sm:text-5xl lg:text-6xl">
+              <h2 className="chalk-underline mt-1 block font-display text-3xl leading-[0.95] font-extrabold tracking-tight text-foreground uppercase sm:text-5xl lg:text-6xl">
                 {copy.hero.journey.scene2Title}
               </h2>
-              <p className="mt-1 text-xs leading-snug text-foreground/85 sm:text-sm">
+              <p className="mt-2 text-sm leading-snug text-foreground/90 sm:text-base">
                 {copy.hero.journey.scene2Subtitle}
               </p>
             </div>
@@ -668,12 +665,12 @@ export function JourneyExperience() {
               {keyFacts.map((fact) => (
                 <div
                   key={fact.id}
-                  className="rounded-lg border border-border/80 bg-[#090a09]/90 px-2.5 py-1.5 text-center sm:px-3.5 sm:py-2"
+                  className="rough-card border border-border/85 bg-surface/95 px-2.5 py-2 text-center sm:px-4 sm:py-2.5"
                 >
-                  <dd className="font-display text-xl font-extrabold leading-none text-accent sm:text-2xl">
+                  <dd className="font-display text-2xl font-extrabold leading-none text-accent sm:text-3xl">
                     {fact.value}
                   </dd>
-                  <dt className="mt-0.5 text-[9px] font-semibold tracking-wider text-muted uppercase sm:text-[10px]">
+                  <dt className="mt-1 text-[11px] font-semibold tracking-wide text-muted uppercase sm:text-xs">
                     {fact.label}
                   </dt>
                 </div>
@@ -682,7 +679,7 @@ export function JourneyExperience() {
           </div>
         </div>
 
-        {/* SCENE 2: Facility names beside/under stacked weights (readable at 360px) */}
+        {/* Facility names beside/under stacked weights (readable at 360px) */}
         <div
           ref={facilityWrapRef}
           style={{ opacity: 0 }}
@@ -693,13 +690,13 @@ export function JourneyExperience() {
             {facilities.map((facility) => (
               <li
                 key={facility.id}
-                className="flex items-center gap-1.5 rounded-lg border border-border/80 bg-[#090a09]/92 px-2.5 py-2 sm:px-3 sm:py-2.5"
+                className="rough-card flex items-center gap-2 border border-border/85 bg-surface/95 px-3 py-2 sm:px-3.5 sm:py-2.5"
               >
                 <span
                   aria-hidden="true"
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                  className="h-2 w-2 shrink-0 rounded-full bg-accent"
                 />
-                <span className="min-w-0 text-[11px] leading-tight font-semibold text-foreground sm:text-xs">
+                <span className="min-w-0 text-xs leading-tight font-semibold text-foreground sm:text-sm">
                   {facility.title}
                 </span>
               </li>
@@ -707,21 +704,21 @@ export function JourneyExperience() {
           </ul>
         </div>
 
-        {/* Short GRAVITY FLIP transition cue positioned near top so weights remain unobstructed */}
+        {/* Floor transition cue */}
         <div
           ref={flipBadgeRef}
           style={{ opacity: 0 }}
           className="pointer-events-none absolute left-0 right-0 top-32 z-20 flex flex-col items-center px-4 text-center sm:top-36"
         >
-          <span className="accent-tint-bg accent-tint-border rounded-full border bg-[#090a09]/88 px-3 py-1 text-[10px] font-bold tracking-[0.26em] text-accent uppercase">
+          <span className="tape-label font-hand text-base leading-none font-semibold">
             {copy.hero.journey.gravityFlipLabel}
           </span>
-          <p className="mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.9)] sm:text-6xl">
+          <p className="chalk-underline mt-2 font-display text-4xl font-extrabold tracking-tight text-foreground uppercase drop-shadow-[0_6px_28px_rgba(0,0,0,0.8)] sm:text-6xl">
             {copy.hero.journey.gravityFlipTitle}
           </p>
         </div>
 
-        {/* SCENE 3: Load the Bar — 1M / 3M / 12M tabs + active plan card + Compare all plans */}
+        {/* Membership plans overlay — 1M / 3M / 12M tabs + active plan card */}
         <div
           ref={scene3OverlayRef}
           style={{ opacity: 0, pointerEvents: "none" }}
@@ -731,10 +728,10 @@ export function JourneyExperience() {
           {/* Top header + 1M / 3M / 12M switcher */}
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <span className="text-[10px] font-bold tracking-[0.22em] text-accent uppercase sm:text-xs">
+              <span className="text-xs font-bold tracking-[0.2em] text-accent uppercase">
                 {copy.hero.journey.scene3Eyebrow}
               </span>
-              <h2 className="mt-0.5 font-display text-3xl leading-[0.95] font-extrabold tracking-tight text-foreground uppercase sm:text-5xl">
+              <h2 className="chalk-underline mt-0.5 block font-display text-3xl leading-[0.95] font-extrabold tracking-tight text-foreground uppercase sm:text-5xl">
                 {copy.hero.journey.scene3Title}
               </h2>
             </div>
@@ -743,7 +740,7 @@ export function JourneyExperience() {
               <div
                 role="tablist"
                 aria-label="Membership duration"
-                className="inline-flex shrink-0 rounded-lg border border-border bg-[#090a09]/92 p-0.5 sm:p-1"
+                className="inline-flex shrink-0 rounded-lg border border-border bg-surface/95 p-0.5 sm:p-1"
               >
                 {copy.hero.journey.scene3Tabs.map((label, idx) => {
                   const selected = activePlanIdx === idx;
@@ -754,7 +751,7 @@ export function JourneyExperience() {
                       role="tab"
                       aria-selected={selected}
                       onClick={() => handlePlanTab(idx as 0 | 1 | 2)}
-                      className={`min-h-9 rounded-md px-3 text-xs font-bold tracking-wider uppercase transition-colors sm:px-4 ${
+                      className={`min-h-9 rounded-md px-3 text-xs font-bold tracking-wider uppercase transition-colors sm:px-4 sm:text-sm ${
                         selected
                           ? "bg-accent text-accent-foreground"
                           : "text-muted hover:text-foreground"
@@ -769,7 +766,7 @@ export function JourneyExperience() {
               <button
                 type="button"
                 onClick={() => setCompareOpen(true)}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-[#090a09]/92 px-2.5 text-[10px] font-bold tracking-wider text-foreground uppercase transition-colors hover:border-accent hover:text-accent sm:min-h-11 sm:px-4 sm:text-[11px]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface/95 px-3 text-xs font-bold tracking-wider text-foreground uppercase transition-colors hover:border-accent hover:text-accent sm:min-h-11 sm:px-4"
               >
                 <LayoutGrid className="h-3.5 w-3.5 shrink-0 text-accent" />
                 <span className="truncate">{copy.hero.journey.comparePlansLabel}</span>
@@ -777,21 +774,21 @@ export function JourneyExperience() {
             </div>
           </div>
 
-          {/* Bottom active plan card positioned cleanly under the giant bending barbell */}
-          <div className="w-full max-w-xl rounded-2xl border border-border/90 bg-[#090a09]/94 p-3.5 sm:p-5">
+          {/* Bottom active plan card positioned cleanly under the barbell */}
+          <div className="rough-card w-full max-w-xl border border-border/90 bg-surface/95 p-4 sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-display text-2xl font-extrabold leading-none tracking-tight text-foreground uppercase sm:text-3xl">
                     {activePlan.name}
                   </h3>
                   {activePlan.badge ? (
-                    <span className="rounded-full bg-accent px-2 py-0.5 text-[9px] font-bold tracking-wider text-accent-foreground uppercase sm:px-2.5 sm:text-[10px]">
+                    <span className="tape-label font-hand text-sm leading-none font-bold text-accent">
                       {activePlan.badge}
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1 text-[11px] font-semibold text-accent">
+                <p className="mt-1.5 text-xs font-semibold text-accent sm:text-sm">
                   {activePlan.effectiveRate}
                 </p>
               </div>
@@ -800,17 +797,17 @@ export function JourneyExperience() {
                 <span className="font-display text-3xl font-extrabold leading-none text-foreground sm:text-4xl">
                   {activePlan.priceINR}
                 </span>
-                <p className="text-[10px] text-muted sm:text-[11px]">
+                <p className="text-xs text-muted">
                   {activePlan.billingCycle}
                 </p>
               </div>
             </div>
 
-            <ul className="mt-2.5 grid gap-1 border-t border-border/80 pt-2.5 sm:mt-3 sm:grid-cols-2 sm:gap-1.5 sm:pt-3">
+            <ul className="mt-3 grid gap-1.5 border-t border-border/80 pt-3 sm:grid-cols-2">
               {activePlan.features.map((feature) => (
                 <li
                   key={feature}
-                  className="flex items-start gap-1.5 text-[11px] leading-snug text-foreground/90 sm:text-xs"
+                  className="flex items-start gap-2 text-xs leading-snug text-foreground/95 sm:text-sm"
                 >
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                   <span>{feature}</span>
@@ -818,8 +815,8 @@ export function JourneyExperience() {
               ))}
             </ul>
 
-            <div className="mt-3 flex items-center justify-between gap-2 sm:mt-3.5">
-              <span className="text-[10px] text-muted">
+            <div className="mt-3.5 flex items-center justify-between gap-2">
+              <span className="font-hand text-base text-muted">
                 Sample pricing in ₹
               </span>
               <a
@@ -828,7 +825,7 @@ export function JourneyExperience() {
                   e.preventDefault();
                   handleGoToFreeTrial();
                 }}
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md bg-accent px-4 text-xs font-bold tracking-wider text-accent-foreground uppercase transition-opacity hover:opacity-90"
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md bg-accent px-4 text-xs font-bold tracking-wider text-accent-foreground uppercase transition-opacity hover:opacity-90 sm:text-sm"
               >
                 {copy.plans.ctaLabel}
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -836,7 +833,7 @@ export function JourneyExperience() {
             </div>
           </div>
         </div>
-        {/* SCENE 4: Spotlight Corridor — Trainers (alternating L/R desktop, compact bottom card 360px) */}
+        {/* Coaching team overlay */}
         <div
           id="trainers"
           aria-label="Coaching team"
@@ -847,10 +844,10 @@ export function JourneyExperience() {
             style={{ opacity: 0 }}
             className="mx-auto max-w-7xl px-3 pt-30 sm:px-6 sm:pt-34 lg:px-8"
           >
-            <span className="text-[10px] font-bold tracking-[0.22em] text-accent uppercase sm:text-xs">
-              SCENE 04 • SPOTLIGHT CORRIDOR
+            <span className="font-hand text-lg leading-none font-semibold text-accent">
+              Meet the team
             </span>
-            <h2 className="mt-0.5 font-display text-3xl leading-[0.95] font-extrabold tracking-tight text-foreground uppercase sm:text-5xl">
+            <h2 className="chalk-underline mt-0.5 block font-display text-3xl leading-[0.95] font-extrabold tracking-tight text-foreground uppercase sm:text-5xl">
               {copy.trainers.title}
             </h2>
           </div>
@@ -864,7 +861,7 @@ export function JourneyExperience() {
                   trainerCardRefs.current[idx] = el;
                 }}
                 style={{ opacity: 0, pointerEvents: "none" }}
-                className={`absolute bottom-16 left-3 right-3 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-border/90 bg-[#090a09]/94 p-2.5 sm:bottom-20 sm:max-w-sm sm:p-4 lg:bottom-auto lg:top-1/2 lg:mx-0 lg:w-[340px] lg:-translate-y-1/2 lg:flex-col lg:items-start lg:gap-3 ${
+                className={`rough-card absolute bottom-16 left-3 right-3 mx-auto flex max-w-md items-center gap-3 border border-border/90 bg-surface/95 p-3 sm:bottom-20 sm:max-w-sm sm:p-4 lg:bottom-auto lg:top-1/2 lg:mx-0 lg:w-[340px] lg:-translate-y-1/2 lg:flex-col lg:items-start lg:gap-3 ${
                   onLeft
                     ? "lg:left-10 lg:right-auto"
                     : "lg:left-auto lg:right-10"
@@ -881,21 +878,21 @@ export function JourneyExperience() {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-semibold text-muted">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold text-muted">
                     <span className="truncate">{trainer.certification}</span>
                     <span className="text-accent">{trainer.experience}</span>
                   </div>
-                  <h3 className="mt-0.5 font-display text-xl font-extrabold leading-tight tracking-tight text-foreground uppercase sm:text-2xl">
+                  <h3 className="mt-0.5 font-display text-2xl font-extrabold leading-tight tracking-tight text-foreground uppercase">
                     {trainer.name}
                   </h3>
-                  <p className="text-[11px] text-muted sm:text-xs">
+                  <p className="text-xs text-muted sm:text-sm">
                     {trainer.role}
                   </p>
-                  <div className="mt-1.5 flex flex-wrap gap-1">
+                  <div className="mt-2 flex flex-wrap gap-1.5">
                     {trainer.specialties.map((specialty) => (
                       <span
                         key={specialty}
-                        className="rounded border border-border bg-background/80 px-1.5 py-0.5 text-[10px] font-medium text-foreground/90"
+                        className="rounded border border-border bg-background/85 px-2 py-0.5 text-xs font-medium text-foreground/95"
                       >
                         {specialty}
                       </span>
@@ -907,15 +904,15 @@ export function JourneyExperience() {
           })}
         </div>
 
-        {/* Brief punching-bag exit blackout (0.935 -> 0.99 only) */}
+        {/* Brief punching-bag exit blackout */}
         <div
           ref={bagBlackoutRef}
           aria-hidden="true"
           style={{ opacity: 0 }}
-          className="pointer-events-none absolute inset-0 z-30 bg-[#050605]"
+          className="pointer-events-none absolute inset-0 z-30 bg-background"
         />
 
-        {/* SCENE 5: Iron Gallery real HTML caption + tap-to-enlarge button */}
+        {/* Photo gallery real HTML caption + tap-to-enlarge button */}
         <div
           ref={scene5OverlayRef}
           style={{ opacity: 0, pointerEvents: "none" }}
@@ -924,21 +921,21 @@ export function JourneyExperience() {
           className="absolute inset-0 z-20 mx-auto flex max-w-7xl flex-col justify-between px-3 pb-16 pt-30 sm:px-6 sm:pb-20 sm:pt-34 lg:px-8"
         >
           <div>
-            <span className="text-[10px] font-bold tracking-[0.22em] text-accent uppercase sm:text-xs">
-              SCENE 05 • IRON GALLERY
+            <span className="font-hand text-lg leading-none font-semibold text-accent">
+              Take a look inside
             </span>
-            <h2 className="mt-0.5 font-display text-3xl leading-[0.95] font-extrabold tracking-tight text-foreground uppercase sm:text-5xl">
+            <h2 className="chalk-underline mt-0.5 block font-display text-3xl leading-[0.95] font-extrabold tracking-tight text-foreground uppercase sm:text-5xl">
               {copy.gallery.title}
             </h2>
           </div>
 
-          <div className="flex w-full max-w-md items-center justify-between gap-3 rounded-xl border border-border/90 bg-[#090a09]/94 p-3 sm:p-4">
+          <div className="rough-card flex w-full max-w-md items-center justify-between gap-3 border border-border/90 bg-surface/95 p-3.5 sm:p-4">
             <div className="min-w-0">
-              <span className="text-[10px] font-bold tracking-[0.18em] text-accent uppercase">
+              <span className="text-xs font-bold tracking-[0.16em] text-accent uppercase">
                 {activeGalleryItem.zone} • {activeGalleryIdx + 1} /{" "}
-                {galleryItems.length} • PLACEHOLDER
+                {galleryItems.length} • Placeholder
               </span>
-              <h3 className="mt-0.5 truncate font-display text-xl font-extrabold leading-tight tracking-tight text-foreground uppercase sm:text-2xl">
+              <h3 className="mt-0.5 truncate font-display text-2xl font-extrabold leading-tight tracking-tight text-foreground uppercase">
                 {activeGalleryItem.title}
               </h3>
             </div>
@@ -946,21 +943,21 @@ export function JourneyExperience() {
             <button
               type="button"
               onClick={() => openLightbox(activeGalleryIdx)}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 text-[11px] font-bold tracking-wider text-accent-foreground uppercase transition-opacity hover:opacity-90 sm:px-4"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3.5 text-xs font-bold tracking-wider text-accent-foreground uppercase transition-opacity hover:opacity-90 sm:px-4"
             >
               <Maximize2 className="h-3.5 w-3.5" />
               View
             </button>
           </div>
         </div>
-        {/* SCENE 6: Chalk Wall Finale — 3 sample reviews + finished neon logo HOLD */}
+        {/* Reviews + simple well-lit logo reveal */}
         <div
           ref={scene6OverlayRef}
           id="reviews"
           style={{ opacity: 0 }}
           className="pointer-events-none absolute inset-0 z-20 mx-auto flex max-w-7xl flex-col items-center justify-center px-3 pb-16 pt-28 text-center sm:px-6 lg:px-8"
         >
-          {/* Chalk sample reviews appear sequentially over the concrete wall */}
+          {/* Sample reviews appear sequentially over the warm concrete wall */}
           {reviews.map((review, idx) => (
             <article
               key={review.id}
@@ -968,7 +965,7 @@ export function JourneyExperience() {
                 reviewCardRefs.current[idx] = el;
               }}
               style={{ opacity: 0 }}
-              className="absolute mx-3 max-w-lg rounded-2xl border border-border/80 bg-[#090a09]/88 p-5 text-left sm:p-7"
+              className="rough-card absolute mx-3 max-w-lg border border-border/85 bg-surface/95 p-5 text-left sm:p-7"
             >
               <div className="flex items-center justify-between gap-2">
                 <div
@@ -979,23 +976,23 @@ export function JourneyExperience() {
                     <Star key={i} className="h-4 w-4 fill-current" />
                   ))}
                 </div>
-                <span className="rounded border border-border bg-background/80 px-2 py-0.5 text-[10px] font-bold tracking-[0.14em] text-accent uppercase">
+                <span className="tape-label font-hand text-sm leading-none font-semibold">
                   {review.tag}
                 </span>
               </div>
-              <blockquote className="mt-4 text-sm leading-relaxed text-foreground sm:text-lg">
+              <blockquote className="mt-4 text-base leading-relaxed text-foreground sm:text-lg">
                 “{review.quote}”
               </blockquote>
               <div className="mt-4 border-t border-border/70 pt-3">
-                <p className="font-display text-xl font-bold tracking-wide text-foreground uppercase">
+                <p className="font-display text-2xl font-bold tracking-wide text-foreground uppercase">
                   {review.author}
                 </p>
-                <p className="text-xs text-muted">{review.role}</p>
+                <p className="text-xs text-muted sm:text-sm">{review.role}</p>
               </div>
             </article>
           ))}
 
-          {/* Assembled neon logo lockup (monogram OR custom logo image + FULL gym name) */}
+          {/* Simple well-lit logo lockup (monogram OR custom logo image + FULL gym name) */}
           <div
             ref={logoHoldRef}
             style={{ opacity: 0 }}
@@ -1012,10 +1009,10 @@ export function JourneyExperience() {
                 {gymConfig.logo.monogram}
               </div>
             )}
-            <p className="font-display text-3xl leading-none font-extrabold tracking-tight text-foreground uppercase drop-shadow-[0_0_24px_rgba(182,255,46,0.3)] sm:text-6xl">
+            <p className="font-display text-3xl leading-none font-extrabold tracking-tight text-foreground uppercase drop-shadow-[0_0_24px_rgba(224,106,38,0.34)] sm:text-6xl">
               {gymConfig.name}
             </p>
-            <p className="text-[9px] leading-snug font-semibold tracking-[0.16em] text-accent uppercase sm:text-xs sm:tracking-[0.26em]">
+            <p className="font-hand text-lg leading-snug font-semibold tracking-wide text-accent sm:text-2xl">
               {gymConfig.tagline}
             </p>
           </div>

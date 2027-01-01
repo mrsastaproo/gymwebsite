@@ -75,9 +75,9 @@ export const keyFacts: KeyFact[] = [
   },
   {
     id: "trainers",
-    value: "18",
-    label: "Certified Trainers",
-    note: "Sample count",
+    value: "4",
+    label: "Certified Coaches",
+    note: "Shown below",
   },
   {
     id: "years",

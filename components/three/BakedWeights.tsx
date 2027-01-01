@@ -66,7 +66,7 @@ function PlatePlaceholder({
       </mesh>
       <mesh>
         <cylinderGeometry args={[radius * 0.11, radius * 0.11, thickness + 0.02, 16]} />
-        <meshStandardMaterial color="#090a09" roughness={0.9} metalness={0.2} />
+        <meshStandardMaterial color="#1c1815" roughness={0.9} metalness={0.2} />
       </mesh>
     </group>
   );

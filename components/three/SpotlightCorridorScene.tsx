@@ -472,7 +472,7 @@ export function SpotlightCorridorScene({
         intensity={0}
         distance={9}
         decay={2}
-        color="#d7dfd5"
+        color="#f5e6d2"
       />
 
       {/* Overhead lamps + fake volumetric cones + dust puffs (reusing shared geometries) */}
@@ -492,7 +492,7 @@ export function SpotlightCorridorScene({
               ref={(m) => {
                 bulbMatRefs.current[i] = m;
               }}
-              color="#2b302b"
+              color="#3d352e"
             />
           </mesh>
           <mesh
@@ -520,7 +520,7 @@ export function SpotlightCorridorScene({
               opacity={0}
               depthWrite={false}
               blending={THREE.AdditiveBlending}
-              color="#e9f0e7"
+              color="#f4ece0"
               sizeAttenuation
             />
           </points>

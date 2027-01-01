@@ -59,7 +59,7 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/80 bg-[#090a09]/95">
+    <header className="sticky top-0 z-50 border-b border-border/90 bg-background/95">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-18 sm:px-6 lg:px-8">
         <a
           href="#top"

@@ -33,18 +33,18 @@ function createFallbackFrameTexture(label: string) {
   canvas.width = 512;
   canvas.height = 384;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#161916";
+  ctx.fillStyle = "#2b2520";
   ctx.fillRect(0, 0, 512, 384);
-  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.strokeStyle = "rgba(244,240,232,0.22)";
   ctx.setLineDash([8, 8]);
   ctx.lineWidth = 3;
   ctx.strokeRect(18, 18, 476, 348);
   ctx.setLineDash([]);
-  ctx.fillStyle = "#d4d8d3";
+  ctx.fillStyle = "#f4f0e8";
   ctx.font = "700 22px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(label.toUpperCase(), 256, 186);
-  ctx.fillStyle = "#8a9189";
+  ctx.fillStyle = "#c2b8ac";
   ctx.font = "600 13px system-ui, sans-serif";
   ctx.fillText("PLACEHOLDER • LOADING", 256, 218);
   const tex = new THREE.CanvasTexture(canvas);
@@ -67,10 +67,10 @@ function loadCappedSvgTexture(url: string, maxSize: number): Promise<THREE.Canva
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext("2d")!;
-      ctx.fillStyle = "#2d362e";
+      ctx.fillStyle = "#362f29";
       ctx.fillRect(0, 0, w, h);
-      // Gentle brightness lift without contrast crushing dark tones
-      ctx.filter = "brightness(1.22)";
+      // Gentle warm brightness lift without contrast crushing dark tones
+      ctx.filter = "brightness(1.18)";
       ctx.drawImage(img, 0, 0, w, h);
       ctx.filter = "none";
       const tex = new THREE.CanvasTexture(canvas);
@@ -149,16 +149,16 @@ export function IronGalleryScene({
       outer: new THREE.MeshStandardMaterial({
         map: steel.map,
         roughnessMap: steel.roughnessMap,
-        color: "#2a2f2a",
+        color: "#3d362f",
         roughness: 0.45,
-        metalness: 0.82,
+        metalness: 0.78,
         transparent: true,
         opacity: 1,
       }),
       chain: new THREE.MeshStandardMaterial({
-        color: "#5c645b",
+        color: "#786e63",
         roughness: 0.42,
-        metalness: 0.88,
+        metalness: 0.82,
         transparent: true,
         opacity: 1,
       }),
@@ -363,10 +363,10 @@ export function IronGalleryScene({
       </mesh>
       <mesh position={[0, 5.1, hallMidZ]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[12.4, hallLen + 1]} />
-        <meshStandardMaterial color="#0d0f0d" roughness={0.95} metalness={0.1} />
+        <meshStandardMaterial color="#211d19" roughness={0.95} metalness={0.1} />
       </mesh>
 
-      {/* Lit textured concrete exit wall behind frame 5 (ready for Scene 6: Chalk Wall!) */}
+      {/* Lit warm concrete exit wall behind frame 5 */}
       <group position={[0, 0, GALLERY_EXIT_WALL_Z]}>
         <mesh position={[0, 2.55, 0]}>
           <planeGeometry args={[12.4, 5.2]} />
@@ -374,7 +374,7 @@ export function IronGalleryScene({
             map={concrete.map}
             bumpMap={concrete.bumpMap}
             bumpScale={0.05}
-            color="#2a2f2a"
+            color="#4a423a"
             roughness={0.88}
             metalness={0.08}
           />
@@ -385,23 +385,23 @@ export function IronGalleryScene({
         </mesh>
       </group>
 
-      {/* Dedicated soft lime wash keeping the exit wall visibly lit (never plain black) */}
+      {/* Dedicated soft warm wash keeping the exit wall visibly lit */}
       <pointLight
         position={[0, 3.2, GALLERY_EXIT_WALL_Z + 3.4]}
-        intensity={isMobile ? 20 : 28}
-        distance={12}
+        intensity={isMobile ? 28 : 38}
+        distance={14}
         decay={2}
-        color={accent}
+        color="#f4e4d0"
       />
 
-      {/* Single moving corridor highlight light */}
+      {/* Single moving warm corridor highlight light */}
       <pointLight
         ref={activeLightRef}
         position={[0, 3.4, GALLERY_FRAME_Z[0] + 2.6]}
         intensity={0}
-        distance={13}
+        distance={15}
         decay={2}
-        color="#e4ebe2"
+        color="#f8efe2"
       />
 
       {/* 5 heavy steel photo frames suspended on twin chains */}

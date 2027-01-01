@@ -374,12 +374,12 @@ function SceneRig({
 
   return (
     <>
-      <color attach="background" args={["#070807"]} />
-      <fogExp2 attach="fog" args={["#070807", isMobile ? 0.068 : 0.056]} />
+      <color attach="background" args={["#141210"]} />
+      <fogExp2 attach="fog" args={["#141210", isMobile ? 0.048 : 0.038]} />
 
-      {/* Shared ambient + hemisphere fill kept outside flipGroupRef so Scene 3 stays lit */}
-      <ambientLight intensity={0.34} color="#b8c0b8" />
-      <hemisphereLight args={["#9aa69a", "#0c0e0c", 0.45]} />
+      {/* Brighter warm ambient + hemisphere fill kept outside flipGroupRef so every scene reads clearly */}
+      <ambientLight intensity={0.68} color="#f2e6d6" />
+      <hemisphereLight args={["#f4e4ce", "#2d2620", 0.78]} />
 
       {/* Scenes 1 & 2 wrapped in the Gravity Flip pivot (ceiling y=5.1 flips to y=0.0!) */}
       <group position={[0, PIVOT_Y, 0]} ref={flipGroupRef}>

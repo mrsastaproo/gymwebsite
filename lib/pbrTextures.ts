@@ -26,7 +26,7 @@ export function createConcreteTextures(repeatX = 4, repeatY = 4) {
 
   const mapCanvas = makeCanvas(size);
   const mCtx = mapCanvas.getContext("2d")!;
-  mCtx.fillStyle = "#1d201d";
+  mCtx.fillStyle = "#3a342e";
   mCtx.fillRect(0, 0, size, size);
 
   const bumpCanvas = makeCanvas(size);
@@ -34,13 +34,13 @@ export function createConcreteTextures(repeatX = 4, repeatY = 4) {
   bCtx.fillStyle = "#808080";
   bCtx.fillRect(0, 0, size, size);
 
-  // Subtle mottling patches
+  // Subtle warm concrete mottling patches
   for (let i = 0; i < 420; i++) {
     const x = rng() * size;
     const y = rng() * size;
     const r = 4 + rng() * 24;
-    const tone = Math.floor(20 + rng() * 26);
-    mCtx.fillStyle = `rgba(${tone}, ${tone + 2}, ${tone}, 0.14)`;
+    const tone = Math.floor(42 + rng() * 34);
+    mCtx.fillStyle = `rgba(${tone + 6}, ${tone + 1}, ${tone - 5}, 0.16)`;
     mCtx.beginPath();
     mCtx.arc(x, y, r, 0, Math.PI * 2);
     mCtx.fill();
@@ -64,7 +64,7 @@ export function createConcreteTextures(repeatX = 4, repeatY = 4) {
   }
 
   // Subtle slab seam
-  mCtx.strokeStyle = "rgba(8, 10, 8, 0.55)";
+  mCtx.strokeStyle = "rgba(18, 15, 12, 0.5)";
   mCtx.lineWidth = 2;
   mCtx.strokeRect(1, 1, size - 2, size - 2);
 
@@ -88,7 +88,7 @@ export function createBrushedSteelTextures() {
 
   const mapCanvas = makeCanvas(size);
   const mCtx = mapCanvas.getContext("2d")!;
-  mCtx.fillStyle = "#2b2f2c";
+  mCtx.fillStyle = "#484038";
   mCtx.fillRect(0, 0, size, size);
 
   const roughCanvas = makeCanvas(size);
@@ -97,8 +97,8 @@ export function createBrushedSteelTextures() {
   rCtx.fillRect(0, 0, size, size);
 
   for (let y = 0; y < size; y++) {
-    const streak = Math.floor(32 + rng() * 34);
-    mCtx.fillStyle = `rgba(${streak}, ${streak + 2}, ${streak + 1}, 0.28)`;
+    const streak = Math.floor(58 + rng() * 38);
+    mCtx.fillStyle = `rgba(${streak + 6}, ${streak + 1}, ${streak - 5}, 0.28)`;
     mCtx.fillRect(0, y, size, 1);
 
     const rv = Math.floor(80 + rng() * 85);
@@ -124,7 +124,7 @@ export function createRubberMatTextures(repeatX = 3, repeatY = 2) {
 
   const mapCanvas = makeCanvas(size);
   const mCtx = mapCanvas.getContext("2d")!;
-  mCtx.fillStyle = "#121412";
+  mCtx.fillStyle = "#24201c";
   mCtx.fillRect(0, 0, size, size);
 
   const bumpCanvas = makeCanvas(size);
@@ -135,8 +135,8 @@ export function createRubberMatTextures(repeatX = 3, repeatY = 2) {
   for (let i = 0; i < 2200; i++) {
     const x = rng() * size;
     const y = rng() * size;
-    const bright = rng() > 0.92 ? 95 : Math.floor(20 + rng() * 28);
-    mCtx.fillStyle = `rgb(${bright}, ${bright + 2}, ${bright})`;
+    const bright = rng() > 0.92 ? 112 : Math.floor(30 + rng() * 30);
+    mCtx.fillStyle = `rgb(${bright + 4}, ${bright}, ${bright - 4})`;
     mCtx.fillRect(x, y, 2, 2);
 
     const bt = Math.floor(90 + rng() * 90);
@@ -170,9 +170,9 @@ export function createDustSpriteTexture() {
     size / 2,
     size / 2
   );
-  grad.addColorStop(0, "rgba(245, 248, 240, 0.95)");
-  grad.addColorStop(0.35, "rgba(220, 228, 215, 0.45)");
-  grad.addColorStop(1, "rgba(200, 210, 195, 0)");
+  grad.addColorStop(0, "rgba(248, 242, 232, 0.95)");
+  grad.addColorStop(0.35, "rgba(235, 224, 208, 0.45)");
+  grad.addColorStop(1, "rgba(220, 206, 188, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   const texture = new THREE.CanvasTexture(canvas);

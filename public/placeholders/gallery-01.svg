@@ -4,20 +4,20 @@
       <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1"/>
     </pattern>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#323d33"/>
-      <stop offset="100%" stop-color="#1e261f"/>
+      <stop offset="0%" stop-color="#3A332C"/>
+      <stop offset="100%" stop-color="#221E1A"/>
     </linearGradient>
   </defs>
   <rect width="100%" height="100%" fill="url(#bg)"/>
   <rect width="100%" height="100%" fill="url(#grid)"/>
   <rect x="16" y="16" width="768" height="468" rx="10" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-dasharray="6 6"/>
-  <g stroke="#d4e6b5" stroke-opacity="0.28" stroke-width="3" fill="none"><rect x="220" y="96" width="360" height="220" rx="8"/><line x1="280" y1="96" x2="280" y2="316"/><line x1="520" y1="96" x2="520" y2="316"/></g>
+  <g stroke="#F4F0E8" stroke-opacity="0.28" stroke-width="3" fill="none"><rect x="220" y="96" width="360" height="220" rx="8"/><line x1="280" y1="96" x2="280" y2="316"/><line x1="520" y1="96" x2="520" y2="316"/></g>
   <g transform="translate(400, 274)">
-    <rect x="-108" y="-60" width="216" height="24" rx="12" fill="#182019" stroke="#b6ff2e" stroke-opacity="0.5"/>
-    <text x="0" y="-44" text-anchor="middle" fill="#e8f0e4" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="1.8">GALLERY 01 • PLACEHOLDER</text>
+    <rect x="-108" y="-60" width="216" height="24" rx="12" fill="#27221D" stroke="#E06A26" stroke-opacity="0.5"/>
+    <text x="0" y="-44" text-anchor="middle" fill="#F4F0E8" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="1.8">GALLERY 01 • PLACEHOLDER</text>
     <text x="0" y="-12" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="0.5">Main Barbell Bay</text>
-    <text x="0" y="13" text-anchor="middle" fill="#cdd6c9" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Replace with wide photo of strength racks</text>
+    <text x="0" y="13" text-anchor="middle" fill="#DDD3C7" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500">Replace with wide photo of strength racks</text>
   </g>
-  <text x="28" y="472" fill="#b4bfb1" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" letter-spacing="1.4">PLACEHOLDER • NOT A REAL PHOTO</text>
-  <text x="772" y="472" text-anchor="end" fill="#b4bfb1" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" letter-spacing="1">800×500</text>
+  <text x="28" y="472" fill="#C2B8AC" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" letter-spacing="1.4">PLACEHOLDER • NOT A REAL PHOTO</text>
+  <text x="772" y="472" text-anchor="end" fill="#C2B8AC" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="600" letter-spacing="1">800×500</text>
 </svg>

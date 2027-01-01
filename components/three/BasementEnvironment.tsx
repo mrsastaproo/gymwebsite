@@ -74,12 +74,12 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
   const rubberMat = useMemo(() => createRubberMatTextures(4, 3), []);
   const dustSprite = useMemo(() => createDustSpriteTexture(), []);
 
-  const beamLime = useMemo(
-    () => createBeamMaterial(accent, isMobile ? 0.08 : 0.12),
+  const beamAccent = useMemo(
+    () => createBeamMaterial(accent, isMobile ? 0.09 : 0.13),
     [accent, isMobile]
   );
-  const beamCool = useMemo(
-    () => createBeamMaterial("#d8e2d8", isMobile ? 0.045 : 0.065),
+  const beamWarm = useMemo(
+    () => createBeamMaterial("#f2e4d0", isMobile ? 0.065 : 0.09),
     [isMobile]
   );
 
@@ -106,8 +106,8 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
       rubberMat.map.dispose();
       rubberMat.bumpMap.dispose();
       dustSprite.dispose();
-      beamLime.dispose();
-      beamCool.dispose();
+      beamAccent.dispose();
+      beamWarm.dispose();
       dustGeometry.dispose();
     };
   }, [
@@ -115,8 +115,8 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
     concreteWall,
     rubberMat,
     dustSprite,
-    beamLime,
-    beamCool,
+    beamAccent,
+    beamWarm,
     dustGeometry,
   ]);
 
@@ -131,32 +131,32 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
 
   return (
     <group>
-      <directionalLight position={[3.5, 6.5, 8.5]} intensity={1.35} color="#d7dfd5" />
+      <directionalLight position={[3.5, 6.5, 8.5]} intensity={1.85} color="#f5e7d5" />
 
       <spotLight
         position={[0, 5.6, -8.2]}
         angle={0.58}
         penumbra={0.8}
-        intensity={isMobile ? 28 : 42}
-        distance={18}
+        intensity={isMobile ? 34 : 50}
+        distance={20}
         decay={2}
         color={accent}
       />
 
       <pointLight
         position={[0, 2.2, -13.2]}
-        intensity={isMobile ? 10 : 18}
-        distance={12}
+        intensity={isMobile ? 14 : 22}
+        distance={14}
         decay={2}
         color={accent}
       />
 
       <pointLight
         position={[0, 3.8, -3.5]}
-        intensity={isMobile ? 5 : 9}
-        distance={11}
+        intensity={isMobile ? 12 : 18}
+        distance={14}
         decay={2}
-        color="#dce2da"
+        color="#f2e4d0"
       />
 
       {/* Main concrete floor (y = 0) */}
@@ -201,15 +201,15 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
       <group position={[0, 0, -15.2]}>
         <mesh position={[-4.3, 2.55, 0]}>
           <boxGeometry args={[2.3, 5.2, 0.5]} />
-          <meshStandardMaterial color="#141714" roughness={0.92} metalness={0.12} />
+          <meshStandardMaterial color="#2c2621" roughness={0.92} metalness={0.12} />
         </mesh>
         <mesh position={[4.3, 2.55, 0]}>
           <boxGeometry args={[2.3, 5.2, 0.5]} />
-          <meshStandardMaterial color="#141714" roughness={0.92} metalness={0.12} />
+          <meshStandardMaterial color="#2c2621" roughness={0.92} metalness={0.12} />
         </mesh>
         <mesh position={[0, 4.92, 0]}>
           <boxGeometry args={[6.5, 0.4, 0.5]} />
-          <meshStandardMaterial color="#141714" roughness={0.9} metalness={0.15} />
+          <meshStandardMaterial color="#2c2621" roughness={0.9} metalness={0.15} />
         </mesh>
         {/* Subtle lime archway guide */}
         <mesh position={[0, 4.7, 0.26]}>
@@ -228,7 +228,7 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
         <planeGeometry args={[12, 16.2]} />
         <meshStandardMaterial
           map={concreteFloor.map}
-          color="#161916"
+          color="#2c2722"
           roughness={0.9}
           metalness={0.1}
         />
@@ -258,15 +258,15 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
         <group key={z} position={[0, 0, z]}>
           <mesh position={[-4.9, 2.55, 0]}>
             <boxGeometry args={[0.7, 5.1, 0.7]} />
-            <meshStandardMaterial color="#181b18" roughness={0.9} metalness={0.12} />
+            <meshStandardMaterial color="#312b25" roughness={0.9} metalness={0.12} />
           </mesh>
           <mesh position={[4.9, 2.55, 0]}>
             <boxGeometry args={[0.7, 5.1, 0.7]} />
-            <meshStandardMaterial color="#181b18" roughness={0.9} metalness={0.12} />
+            <meshStandardMaterial color="#312b25" roughness={0.9} metalness={0.12} />
           </mesh>
           <mesh position={[0, 4.78, 0]}>
             <boxGeometry args={[10.4, 0.36, 0.55]} />
-            <meshStandardMaterial color="#151815" roughness={0.88} metalness={0.22} />
+            <meshStandardMaterial color="#2a241f" roughness={0.88} metalness={0.22} />
           </mesh>
           {z === -5.8 || z === -9.4 ? (
             <mesh position={[0, 4.58, 0]}>
@@ -325,11 +325,11 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
         />
       </mesh>
 
-      <mesh position={[0, 2.7, -9.2]} material={beamLime}>
+      <mesh position={[0, 2.7, -9.2]} material={beamAccent}>
         <cylinderGeometry args={[0.9, 3.8, 5.4, isMobile ? 16 : 24, 1, true]} />
       </mesh>
       {!isMobile ? (
-        <mesh position={[0, 2.6, -5.8]} material={beamCool}>
+        <mesh position={[0, 2.6, -5.8]} material={beamWarm}>
           <cylinderGeometry args={[0.7, 2.9, 5.2, 20, 1, true]} />
         </mesh>
       ) : null}
@@ -339,10 +339,10 @@ export function BasementEnvironment({ isMobile }: BasementEnvironmentProps) {
           map={dustSprite}
           size={isMobile ? 0.095 : 0.075}
           transparent
-          opacity={isMobile ? 0.34 : 0.42}
+          opacity={isMobile ? 0.3 : 0.36}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
-          color="#e8efe5"
+          color="#f4ece0"
           sizeAttenuation
         />
       </points>
