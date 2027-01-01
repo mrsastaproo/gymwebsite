@@ -21,6 +21,7 @@ import {
   getPlanStepProgress,
   getReviewsSceneProgress,
   getTrainersSceneProgress,
+  JOURNEY_SCROLL_CONFIG,
   JOURNEY_TIMELINE,
 } from "@/config/journey";
 import {
@@ -135,32 +136,35 @@ export function JourneyExperience() {
   }, []);
 
   // Scroll smoothly to any normalized progress inside #journey-track
-  const scrollToProgress = useCallback((targetP: number, duration = 0.5) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const maxY = Math.max(0, track.offsetHeight - window.innerHeight);
-    const targetY = Math.round(clamp01(targetP) * maxY);
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetY, { duration });
-    } else {
-      window.scrollTo({ top: targetY, behavior: "smooth" });
-    }
-  }, []);
+  const scrollToProgress = useCallback(
+    (targetP: number, duration: number = JOURNEY_SCROLL_CONFIG.jumpDuration) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const maxY = Math.max(0, track.offsetHeight - window.innerHeight);
+      const targetY = Math.round(clamp01(targetP) * maxY);
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(targetY, { duration });
+      } else {
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      }
+    },
+    []
+  );
 
   const handleGoToPlans = useCallback(() => {
-    scrollToProgress(getPlanStepProgress(1), 0.55);
+    scrollToProgress(getPlanStepProgress(1), JOURNEY_SCROLL_CONFIG.jumpDuration);
   }, [scrollToProgress]);
 
   const handleGoToTrainers = useCallback(() => {
-    scrollToProgress(getTrainersSceneProgress(), 0.55);
+    scrollToProgress(getTrainersSceneProgress(), JOURNEY_SCROLL_CONFIG.jumpDuration);
   }, [scrollToProgress]);
 
   const handleGoToGallery = useCallback(() => {
-    scrollToProgress(getGallerySceneProgress(), 0.55);
+    scrollToProgress(getGallerySceneProgress(), JOURNEY_SCROLL_CONFIG.jumpDuration);
   }, [scrollToProgress]);
 
   const handleGoToReviews = useCallback(() => {
-    scrollToProgress(getReviewsSceneProgress(), 0.55);
+    scrollToProgress(getReviewsSceneProgress(), JOURNEY_SCROLL_CONFIG.jumpDuration);
   }, [scrollToProgress]);
 
   // Jump cleanly straight to normal HTML sections (#free-trial / #location) from ANY scene
@@ -168,7 +172,10 @@ export function JourneyExperience() {
     const el = document.getElementById(id);
     if (!el) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: -64, duration: 0.45 });
+      lenisRef.current.scrollTo(el, {
+        offset: -64,
+        duration: JOURNEY_SCROLL_CONFIG.jumpDuration,
+      });
     } else {
       el.scrollIntoView({ behavior: "smooth" });
     }
@@ -210,12 +217,15 @@ export function JourneyExperience() {
   const handlePlanTab = useCallback(
     (idx: 0 | 1 | 2) => {
       setActivePlanIdx(idx);
-      scrollToProgress(getPlanStepProgress(idx), 0.4);
+      scrollToProgress(
+        getPlanStepProgress(idx),
+        JOURNEY_SCROLL_CONFIG.planTabDuration
+      );
     },
     [scrollToProgress]
   );
 
-  // Wire Lenis + GSAP ScrollTrigger driven strictly by JOURNEY_TIMELINE ranges
+  // Wire Lenis + GSAP ScrollTrigger driven strictly by JOURNEY_SCROLL_CONFIG & JOURNEY_TIMELINE
   useEffect(() => {
     if (mode !== "3d") return;
     const track = trackRef.current;
@@ -224,7 +234,8 @@ export function JourneyExperience() {
     gsap.registerPlugin(ScrollTrigger);
 
     const lenis = new Lenis({
-      lerp: 0.28,
+      lerp: JOURNEY_SCROLL_CONFIG.lenisLerp,
+      wheelMultiplier: JOURNEY_SCROLL_CONFIG.wheelMultiplier,
       smoothWheel: true,
       syncTouch: false,
     });

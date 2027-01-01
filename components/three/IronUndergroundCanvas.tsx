@@ -3,7 +3,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { JOURNEY_TIMELINE } from "@/config/journey";
+import { JOURNEY_SCROLL_CONFIG, JOURNEY_TIMELINE } from "@/config/journey";
 import {
   rangeProgress,
   type BakedWeightsData,
@@ -60,8 +60,24 @@ function SceneRig({
   // Per-scene camera waypoints driven from JOURNEY_TIMELINE (zero hardcoded global %)
   const posScratchRef = useRef(new THREE.Vector3());
   const lookScratchRef = useRef(new THREE.Vector3());
+  // Single frame-rate independent elastic spring shared by camera & all 3D objects.
+  // HTML text, buttons, and forms read raw progressRef directly (zero bounce!).
+  const springPosRef = useRef(0);
+  const springVelRef = useRef(0);
+  const springProgressRef = useRef(0);
   const prevProgressRef = useRef(0);
   const shakeEnergyRef = useRef(0);
+  const prefersReducedMotionRef = useRef(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    prefersReducedMotionRef.current = mq.matches;
+    const onChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotionRef.current = e.matches;
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const s1Curve = useMemo(
     () =>
@@ -144,8 +160,42 @@ function SceneRig({
   const smoothSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * THREE.MathUtils.clamp(t, 0, 1));
 
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const p = Math.max(0, Math.min(1, progressRef.current));
+    const { spring } = JOURNEY_SCROLL_CONFIG;
+    const dt = Math.min(delta, spring.maxFrameDt);
+    const targetP = Math.max(0, Math.min(1, progressRef.current));
+
+    // Step ONE single sub-stepped elastic spring for camera + moving 3D objects
+    // (bypassed completely when prefers-reduced-motion is enabled).
+    if (prefersReducedMotionRef.current) {
+      springPosRef.current = targetP;
+      springVelRef.current = 0;
+    } else {
+      const steps = Math.max(1, Math.ceil(dt / spring.maxSubstep));
+      const h = dt / steps;
+      let sp = springPosRef.current;
+      let sv = springVelRef.current;
+      for (let s = 0; s < steps; s++) {
+        const accel = (targetP - sp) * spring.stiffness - sv * spring.damping;
+        sv += accel * h;
+        sp += sv * h;
+      }
+      // Cap overshoot gently so the settle feels soft and elastic without runaway lag
+      const lo = targetP - spring.maxOffset;
+      const hi = targetP + spring.maxOffset;
+      if (sp < lo) {
+        sp = lo;
+        if (sv < 0) sv *= 0.25;
+      } else if (sp > hi) {
+        sp = hi;
+        if (sv > 0) sv *= 0.25;
+      }
+      springPosRef.current = sp;
+      springVelRef.current = sv;
+    }
+
+    const p = Math.max(0, Math.min(1, springPosRef.current));
+    springProgressRef.current = p;
+
     const prevP = prevProgressRef.current;
     const scrollDelta = p - prevP;
     prevProgressRef.current = p;
@@ -337,7 +387,7 @@ function SceneRig({
           <BasementEnvironment isMobile={isMobile} />
           <group ref={shutterVisibleRef}>
             <SteelShutter
-              progressRef={progressRef}
+              progressRef={springProgressRef}
               modelUrl={manifest.shutter}
               isMobile={isMobile}
             />
@@ -345,7 +395,7 @@ function SceneRig({
           {bakedData ? (
             <BakedWeights
               data={bakedData}
-              progressRef={progressRef}
+              progressRef={springProgressRef}
               dumbbellUrl={manifest.dumbbell}
               weightPlateUrl={manifest.weightPlate}
               isMobile={isMobile}
@@ -357,7 +407,7 @@ function SceneRig({
       {/* Scene 3 sits in completely normal upright coordinates (+Y up, floor y=0) */}
       <group ref={scene3GroupRef}>
         <LoadTheBarScene
-          progressRef={progressRef}
+          progressRef={springProgressRef}
           barbellUrl={manifest.barbell}
           weightPlateUrl={manifest.weightPlate}
           isMobile={isMobile}
@@ -366,18 +416,18 @@ function SceneRig({
 
       {/* Scene 4 — Spotlight Corridor (extends behind Scene 3 in normal upright space) */}
       <group ref={scene4GroupRef}>
-        <SpotlightCorridorScene progressRef={progressRef} isMobile={isMobile} />
+        <SpotlightCorridorScene progressRef={springProgressRef} isMobile={isMobile} />
       </group>
 
       {/* Scene 5 — Iron Gallery (5 hanging steel frames + lit exit wall) */}
       <IronGalleryScene
-        progressRef={progressRef}
+        progressRef={springProgressRef}
         isMobile={isMobile}
         onSelectFrame={onSelectGalleryFrame}
       />
 
       {/* Scene 6 — Reviews & Simple Well-Lit Logo Reveal */}
-      <ChalkWallFinaleScene progressRef={progressRef} isMobile={isMobile} />
+      <ChalkWallFinaleScene progressRef={springProgressRef} isMobile={isMobile} />
     </>
   );
 }

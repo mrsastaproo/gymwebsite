@@ -18,15 +18,40 @@ export type JourneySceneDef = {
   scrollVh: number;
 };
 
+/**
+ * Central tuning config for scroll feel, Lenis smoothing, and the 3D-only elastic spring.
+ * Edit values here to tune scroll speed or overshoot without touching scene code.
+ */
+export const JOURNEY_SCROLL_CONFIG = {
+  /** Lenis smoothing lerp (lower = softer/slower glide, higher = snappier) */
+  lenisLerp: 0.1,
+  /** Mouse wheel / trackpad speed multiplier (< 1 = calmer, slower scroll) */
+  wheelMultiplier: 0.8,
+  /** Smooth programmatic scroll duration (seconds) for menu links & plan tabs */
+  jumpDuration: 0.8,
+  planTabDuration: 0.55,
+  /** Frame-rate independent elastic spring applied ONCE to 3D camera + objects only */
+  spring: {
+    stiffness: 160,
+    damping: 16,
+    /** Max substep (seconds) for identical feel across 30 / 60 / 120 / 144 Hz screens */
+    maxSubstep: 0.008,
+    /** Max clamped frame delta (seconds) so tab switching never snaps */
+    maxFrameDt: 0.05,
+    /** Soft ceiling on overshoot offset in normalized progress units [0..1] */
+    maxOffset: 0.014,
+  },
+} as const;
+
 export const JOURNEY_SCENES: readonly JourneySceneDef[] = [
-  { id: "shutter", label: "Steel Shutter", scrollVh: 90 },
-  { id: "drop", label: "The Drop", scrollVh: 125 },
-  { id: "gravityFlip", label: "Gravity Flip", scrollVh: 55 },
-  { id: "loadBar", label: "Load the Bar", scrollVh: 155 },
-  { id: "spotlightCorridor", label: "Spotlight Corridor", scrollVh: 130 },
-  { id: "ironGallery", label: "Iron Gallery", scrollVh: 135 },
+  { id: "shutter", label: "Steel Shutter", scrollVh: 115 },
+  { id: "drop", label: "The Drop", scrollVh: 155 },
+  { id: "gravityFlip", label: "Gravity Flip", scrollVh: 70 },
+  { id: "loadBar", label: "Load the Bar", scrollVh: 195 },
+  { id: "spotlightCorridor", label: "Spotlight Corridor", scrollVh: 165 },
+  { id: "ironGallery", label: "Iron Gallery", scrollVh: 165 },
   // Final 3D scene: reviews & simple well-lit neon logo hold
-  { id: "chalkWallFinale", label: "Chalk Wall Finale", scrollVh: 150 },
+  { id: "chalkWallFinale", label: "Chalk Wall Finale", scrollVh: 185 },
 ] as const;
 
 export type SceneRange = {

@@ -13,7 +13,7 @@ One continuous camera journey through an underground gym, followed by normal HTM
 | 5 | Iron Gallery | Gallery | 5 steel frames hang on chains, weave and swing (built). Tap-safe click opens scroll-locked lightbox with Prev/Next | Dive through last frame onto lit concrete wall |
 | 6 | Chalk Wall Finale | Reviews & brand reveal | Lit concrete wall, subtle chalk dust behind 3 sample reviews (built). Simple, well-lit brushed-steel & lime neon frame reveals the gym logo + full name (no kettlebell smash) | Clean cross-fade into normal HTML Free Trial form, Location & Footer |
 
-Total scroll length is tuned fast (`840vh`, 40% shorter than the original `1400vh`) with crisp Lenis smoothing (`lerp: 0.28`).
+Total scroll length (`1050vh`), Lenis smoothing (`lerp: 0.1`, `wheelMultiplier: 0.8`), and the single frame-rate independent 3D-only elastic spring are all tuned in `JOURNEY_SCROLL_CONFIG` inside `config/journey.ts`. HTML text, buttons, and the form stay rock-steady (no bounce).
 
 Scroll-drawn SVG thread: hanging chains and bottom heartbeat line run through the 3D journey and reverse cleanly on scroll-back.
 
